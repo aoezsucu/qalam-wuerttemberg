@@ -1,0 +1,12 @@
+begin;
+create schema if not exists campus_private;
+revoke all on schema campus_private from public,anon,authenticated;
+grant usage on schema campus_private to authenticated;
+alter function public.campus_role() set schema campus_private;
+alter function public.campus_assigned(uuid) set schema campus_private;
+alter function public.campus_new_user() set schema campus_private;
+revoke all on function campus_private.campus_role() from public,anon,authenticated;
+revoke all on function campus_private.campus_assigned(uuid) from public,anon,authenticated;
+revoke all on function campus_private.campus_new_user() from public,anon,authenticated;
+grant execute on function campus_private.campus_role(),campus_private.campus_assigned(uuid) to authenticated;
+commit;
