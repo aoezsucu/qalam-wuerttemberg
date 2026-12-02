@@ -32,3 +32,35 @@
 #content .modules .module{border-radius:8px;border-top:3px solid #206e80;padding:22px}
 @media(min-width:761px) and (max-width:1050px){.lesson-list-head,.lesson-list .lesson{grid-template-columns:80px minmax(0,1fr) minmax(115px,auto);gap:14px;padding-left:16px;padding-right:16px}}
 @media(max-width:760px){#content .hero{padding:21px}#content .hero h1{font-size:26px}#content .stat{padding:10px}#content .stat strong{font-size:23px}.lesson-list-head{display:none}.lesson-list .lesson{grid-template-columns:65px minmax(0,1fr);gap:8px 15px;padding:16px}.schedule{grid-row:1 / span 2}.schedule-date{font-size:21px}.schedule-time{font-size:11px}.lesson-list .lesson h3{font-size:15px}.lesson-side{grid-column:2;justify-self:start;max-width:none;gap:8px}.lesson-state{font-size:11px}.lecturer{font-size:12px}}
+
+/* Editorial course cards — vivid subject covers, calm content. */
+#mode{width:auto;max-width:48%;font-size:13px}
+#content .lesson-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;border:0;background:transparent;overflow:visible}
+#content .lesson-list .lesson{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border:1px solid #dce7e9;border-radius:14px;background:white;box-shadow:0 6px 18px #204a5509;min-width:0;margin:0}
+#content .lesson-list .lesson:hover{border-color:#9fcbd0;box-shadow:0 8px 24px #204a5512}
+.lesson-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:17px 20px;background:#165e70;color:white;width:100%}
+.lesson-cover:after{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(45deg,transparent 0 17px,#ffffff14 18px 19px,transparent 20px 34px),repeating-linear-gradient(-45deg,transparent 0 17px,#ffffff0c 18px 19px,transparent 20px 34px);mask-image:linear-gradient(to right,transparent 25%,black)}
+.lesson-cover[data-subject="sira"]{background:#087f8d}.lesson-cover[data-subject="nafs"]{background:#436d65}
+.cover-label{font-size:10px;font-weight:650;letter-spacing:1.6px;color:#e3f5f5}
+.cover-subject{font-size:27px;font-weight:550;letter-spacing:-.7px;line-height:1.2}
+#content .lesson-list .schedule{display:flex;flex-direction:row;align-items:baseline;gap:8px;padding:15px 20px 0;color:#6b8085;flex-wrap:wrap}
+.schedule-day{font-size:11px}.schedule-date{font-size:19px;color:#176674}.schedule-time{font-size:12px;margin-left:auto}
+#content .lesson-list .lessonbody{width:100%;padding:12px 20px 20px;flex:1}
+#content .lesson-list .lesson h3{font-size:18px;font-weight:650;line-height:1.45;margin:0 0 12px}
+#content .lesson-list .lecturer{font-size:13px}
+#content .lesson-list .lesson-side{padding:14px 20px;border-top:1px solid #e9eff0;max-width:none;min-height:49px;align-items:flex-start;background:#fbfdfd}
+.lesson-state{border:0;padding:0;font-size:12px}
+#content .lesson-list .lesson-side .actions{width:100%;flex-wrap:wrap}
+.teacher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:24px}
+.teacher-card{background:white;border:1px solid #dce7e9;border-radius:12px;padding:22px;display:flex;flex-direction:column;min-width:0;border-top:4px solid #087f8d}
+.teacher-kicker{font-size:12px;color:#55777e;margin-bottom:12px}
+.teacher-card h3{font-size:17px;line-height:1.45;margin:0 0 20px}
+.teacher-card h4{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#547079;margin:0 0 8px}
+.file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e6edef}
+.file-description{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.file-format{font-size:10px;font-weight:700;color:#206e80;background:#e8f4f5;padding:4px 6px;border-radius:4px}
+.file-row button,.report-summary button{font-size:12px}
+.report-summary{margin-top:auto;padding-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+textarea{width:100%;border:1px solid #b9cdd1;background:white;padding:10px;border-radius:8px;color:#173b45;font:inherit;resize:vertical}
+@media(min-width:1200px){#content .lesson-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#content .lesson-list{grid-template-columns:1fr;gap:14px}.lesson-cover{min-height:94px}.cover-subject{font-size:24px}.teacher-grid{grid-template-columns:1fr}.teacher-card{padding:17px}#mode{font-size:12px}}
