@@ -4,7 +4,7 @@ Nur ein separates Supabase-Testprojekt verwenden. Das öffentliche Repository en
 
 ## Einrichtung
 1. Supabase-Projekt in einer EU-Region anlegen.
-2. Migration `supabase/migrations/202612030001_campus_security.sql` nach Prüfung im Testprojekt ausführen.
+2. Auf einem neuen Testprojekt die Migrationen in dieser Reihenfolge ausführen: `supabase/migrations/20261202230848_campus_security.sql`, dann `supabase/migrations/20261202230906_campus_private_helpers.sql`.
 3. E-Mail-Bestätigung aktivieren. SMTP, Versandlimits und Absender konfigurieren; keine produktiven Einladungen im Test.
 4. Site URL und erlaubte Redirect-URL auf https://qalam-campus-dev.qalam-wuerttemberg.pages.dev/campus/ beschränken.
 5. Erstes Administratorkonto mit einer bestätigten, vom Betreiber festgelegten E-Mail anlegen. Nur im SQL-Editor nach Kontrolle der UUID: UPDATE public.campus_profiles SET role='admin', status='approved' WHERE id='<ADMIN-UUID>'; UUID ersetzen.
@@ -24,4 +24,4 @@ Nur ein separates Supabase-Testprojekt verwenden. Das öffentliche Repository en
 - Zoom-Links bleiben außerhalb der Campus-Autorisierung teilbar; Zoom-Freigaben separat einstellen.
 - Datenschutz, Auftragsverarbeitung, Backup und Wiederherstellung vor Produktivbetrieb prüfen.
 
-Status: SQL-Entwurf im Repository, noch nicht ausgeführt. Das bestehende Frontend ist weiterhin eine öffentliche Demo. Keine Produktivfreigabe.
+Status: Beide Migrationen sind im verknüpften Entwicklungsprojekt unter diesen Versionsnummern eingetragen. Bereits angewandte Migrationen nicht erneut ausführen. Die Produktivfreigabe steht aus.
