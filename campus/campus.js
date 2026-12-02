@@ -28,6 +28,42 @@ function showAccount(next){role=next;admin=role==='admin';document.body.classLis
 function clearData(){data=[];profiles=[];reports={};files=[];enrollments=[];userId=null;showAccount(null)}
 async function loadData(next,uid){const result=await Promise.all([client.from('campus_lessons').select('*').order('lesson_date'),client.from('campus_enrollments').select('*'),next==='admin'?client.from('campus_profiles').select('*').order('email'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_reports').select('*'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_materials').select('*'):Promise.resolve({data:[]})]);const [lessons,enr,people,reps,materials]=result.map(check);return {data:lessons.map(d=>({id:d.id,module:d.module,title:d.title,date:d.lesson_date,time:d.lesson_time?.slice(0,5)||'',teacher:d.teacher_name,teacher_id:d.teacher_id||'',status:d.status,recording:d.recording_url||'',password:d.recording_password||'',live:d.live_url||'',published:d.published})),enrollments:enr,profiles:people,reports:Object.fromEntries(reps.map(r=>[r.lesson_id,{...r,date:r.report_date,count:r.attendance}])),files:materials}}
 async function syncAccount(){const token=++epoch;clearData();if(recovering)return;try{const {data:sessionData}=await client.auth.getSession();if(!sessionData.session){if(confirmingEmail&&!callbackError){$('#auth-message').textContent='Der Bestätigungsstatus konnte nicht geprüft werden. Bitte melden Sie sich an.';confirmingEmail=false}return;}const u=check(await client.auth.getUser()).user;const profile=check(await client.from('campus_profiles').select('role,status').eq('id',u.id).single());if(token!==epoch)return;if(confirmingEmail&&u.email_confirmed_at){confirmingEmail=false;$('#login-error').textContent='';$('#auth-message').textContent=profile.status==='approved'?'Ihre E-Mail-Adresse wurde erfolgreich bestätigt. Sie können sich jetzt anmelden.':profile.status==='blocked'?'Ihre E-Mail-Adresse wurde bestätigt. Ihr Konto ist gesperrt.':'Ihre E-Mail-Adresse wurde erfolgreich bestätigt! Ihr Konto wartet noch auf die Freigabe durch die Verwaltung. Nach der Freigabe können Sie sich anmelden.';await client.auth.signOut();return}if(!u.email_confirmed_at||profile.status!=='approved'||!Object.hasOwn(allowed,profile.role)){$('#auth-message').textContent=profile.status==='blocked'?'Ihr Konto ist gesperrt.':u.email_confirmed_at?'Ihre E-Mail-Adresse ist bestätigt. Ihr Konto wartet auf die Freigabe durch die Verwaltung. Nach der Freigabe können Sie sich anmelden.':'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.';await client.auth.signOut();return}const snapshot=await loadData(profile.role,u.id);if(token!==epoch)return;({data,profiles,reports,files,enrollments}=snapshot);userId=u.id;$('#auth-message').textContent='';showAccount(profile.role)}catch(e){if(token===epoch){clearData();$('#login-error').textContent='Anmeldung oder Datenzugriff fehlgeschlagen.';console.error(e)}}}
+const accountCheckInterval = 15000;
+let profileCheckEpoch;
+
+async function revalidateAccount() {
+  const token = epoch;
+  if (!role || !userId || recovering || profileCheckEpoch === token) return;
+
+  profileCheckEpoch = token;
+  try {
+    const { data: profile, error, status } = await client
+      .from('campus_profiles')
+      .select('role,status')
+      .eq('id', userId)
+      .maybeSingle();
+    if (token !== epoch) return;
+    if (error) {
+      if (status === 401 || status === 403) await syncAccount();
+      return;
+    }
+    if (profile?.status === 'blocked') {
+      ++epoch;
+      clearData();
+      $('#auth-message').textContent = 'Ihr Konto ist gesperrt.';
+      await client.auth.signOut({ scope: 'local' });
+      return;
+    }
+    if (!profile || profile.status !== 'approved' || profile.role !== role) {
+      await syncAccount();
+    }
+  } catch (error) {
+    console.error('Kontostatus konnte nicht geprüft werden.', error);
+  } finally {
+    if (profileCheckEpoch === token) profileCheckEpoch = undefined;
+  }
+}
+
 async function refresh(){const token=epoch,next=role,uid=userId;const snapshot=await loadData(next,uid);if(token!==epoch||uid!==userId)return;({data,profiles,reports,files,enrollments}=snapshot);render()}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(!role||!allowed[role].includes(b.dataset.view))return;view=b.dataset.view;render()}));
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;$('#login-error').textContent='';$('#auth-message').textContent='';confirmingEmail=false;try{check(await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value}));f.reset()}catch(e){$('#login-error').textContent='Anmeldung fehlgeschlagen. Bitte Zugangsdaten und E-Mail-Bestätigung prüfen.'}});
@@ -54,4 +90,34 @@ function renderUsers(){root.append(el('h1','','Benutzerverwaltung'));const grid=
 function renderReports(){root.append(el('h1','','Unterrichtsberichte'));for(const r of Object.values(reports)){const card=el('article','teacher-card');add(card,el('h3','',r.topic),el('p','muted',r.date+' · '+(profiles.find(p=>p.id===r.teacher_id)?.full_name||r.teacher_id)),el('strong','',r.count+' Teilnehmende'),el('p','',r.notes));root.append(card)}if(!Object.keys(reports).length)root.append(el('p','muted','Noch keine Berichte vorhanden.'))}
 showAccount(null);
 if(callbackError){confirmingEmail=false;$('#login-error').textContent='Dieser Link ist ungültig oder abgelaufen. Falls Sie Ihr Passwort zurücksetzen möchten, fordern Sie über „Passwort vergessen?“ einen neuen Link an. Falls Sie Ihre E-Mail-Adresse bestätigen möchten, wenden Sie sich an die Verwaltung.'}
-if(!client){$('#login-error').textContent='Anmeldedienst nicht verfügbar.';$('#login-form').querySelectorAll('button').forEach(b=>b.disabled=true)}else{client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovering=true;++epoch;clearData();setTimeout(()=>authOpen('recover'),0)}else if(event==='SIGNED_OUT'){++epoch;clearData()}else if((event==='INITIAL_SESSION'||event==='SIGNED_IN')&&!recovering){setTimeout(syncAccount,0)}else if(event==='TOKEN_REFRESHED'&&!recovering&&role){setTimeout(async()=>{try{const p=check(await client.from('campus_profiles').select('role,status').eq('id',userId).single());if(p.status!=='approved'||p.role!==role)await syncAccount()}catch{await syncAccount()}},0)}})}
+if (!client) {
+  $('#login-error').textContent = 'Anmeldedienst nicht verfügbar.';
+  $('#login-form').querySelectorAll('button').forEach(button => button.disabled = true);
+} else {
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      recovering = true;
+      ++epoch;
+      clearData();
+      setTimeout(() => authOpen('recover'), 0);
+    } else if (event === 'SIGNED_OUT') {
+      ++epoch;
+      clearData();
+    } else if (event === 'INITIAL_SESSION' && !recovering) {
+      setTimeout(syncAccount, 0);
+    } else if (event === 'SIGNED_IN' && !recovering) {
+      setTimeout(role && session?.user?.id === userId ? revalidateAccount : syncAccount, 0);
+    } else if (event === 'TOKEN_REFRESHED' && role && !recovering) {
+      setTimeout(revalidateAccount, 0);
+    }
+  });
+
+  function revalidateVisibleAccount() {
+    if (document.visibilityState === 'visible') void revalidateAccount();
+  }
+
+  window.addEventListener('focus', revalidateVisibleAccount);
+  window.addEventListener('online', revalidateVisibleAccount);
+  document.addEventListener('visibilitychange', revalidateVisibleAccount);
+  setInterval(revalidateVisibleAccount, accountCheckInterval);
+}
