@@ -15,7 +15,7 @@ end $$;
 create trigger campus_new_user after insert on auth.users for each row execute function public.campus_new_user();
 insert into public.campus_profiles(id,email) select id,coalesce(email,'') from auth.users on conflict do nothing;
 create function public.campus_role() returns text language sql stable security definer set search_path = '' as $$
- select role from public.campus_profiles where id=(select auth.uid()) and status='approved';
+ select role from public.campus_profiles where id=(select auth.uid()) and status='approved' and exists(select 1 from auth.users u where u.id=(select auth.uid()) and u.email_confirmed_at is not null);
 $$;
 revoke all on function public.campus_role() from public;
 grant execute on function public.campus_role() to authenticated;
