@@ -1,0 +1,101 @@
+/* inter-latin-ext-wght-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./campus/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* inter-latin-wght-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./campus/fonts/inter-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Qalam Foundation — single source of design decisions.
+   Latin UI: locally hosted Inter. Arabic reading uses the existing local Naskh. */
+:root {
+  --q-font: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --q-font-arabic: "Qalam Naskh", "Arabic Typesetting", serif;
+  --q-primary: #125b6c;
+  --q-primary-dark: #0e4b59;
+  --q-accent: #166e7d;
+  --q-ink: #172e3b;
+  --q-muted: #52666e;
+  --q-paper: #f4f6f7;
+  --q-surface: #ffffff;
+  --q-soft: #e5f1f3;
+  --q-subtle: #f1f6f7;
+  --q-border: #dce5e8;
+  --q-control-border: #788b92;
+  --q-on-primary: #ffffff;
+  --q-on-primary-muted: #d9f3f3;
+  --q-success: #16634e;
+  --q-success-soft: #e1f3eb;
+  --q-warning: #805d20;
+  --q-warning-soft: #fff7e2;
+  --q-warning-on-dark: #f6e1ba;
+  --q-danger: #9d252c;
+  --q-danger-soft: #fcebed;
+  --q-disabled: #60717a;
+  --q-disabled-surface: #eef3f4;
+  --q-decoration: #a77a44;
+  --q-hero: linear-gradient(112deg, #123b50, #166e7d);
+  --q-weight-regular: 400;
+  --q-weight-medium: 600;
+  --q-weight-bold: 700;
+  --q-size-caption: 12px;
+  --q-size-nav: 13px;
+  --q-size-ui: 14px;
+  --q-size-body: 16px;
+  --q-size-card: 20px;
+  --q-size-feature: 24px;
+  --q-size-page: 32px;
+  --q-size-page-mobile: 28px;
+  --q-size-display: clamp(36px, 5.2vw, 72px);
+  --q-size-section: clamp(28px, 3.8vw, 48px);
+  --q-leading-tight: 1.16;
+  --q-leading-heading: 1.3;
+  --q-leading-ui: 1.4;
+  --q-leading-body: 1.6;
+  --q-leading-reading: 1.75;
+  --q-tracking-display: -.035em;
+  --q-tracking-page: -.01em;
+  --q-tracking-label: .08em;
+  --q-space-1: 4px;
+  --q-space-2: 8px;
+  --q-space-3: 12px;
+  --q-space-4: 16px;
+  --q-space-5: 20px;
+  --q-space-6: 24px;
+  --q-space-8: 32px;
+  --q-space-10: 40px;
+  --q-space-12: 48px;
+  --q-space-16: 64px;
+  --q-radius-control: 8px;
+  --q-radius-card: 12px;
+  --q-radius-pill: 999px;
+  --q-shadow-card: 0 2px 6px #163c4b05, 0 8px 26px #163c4b04;
+  --q-shadow-feature: 0 8px 24px #123b5015;
+  --q-shadow-overlay: 0 12px 40px #172e3b26;
+  --q-icon-size: 20px;
+  --q-icon-size-small: 16px;
+  --q-icon-stroke: 1.65;
+  --q-control-height: 40px;
+  --q-control-compact: 36px;
+  --q-form-size: var(--q-size-ui);
+  --q-focus-width: 2px;
+  --q-focus-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 768px) {
+  :root { --q-form-size: var(--q-size-body); --q-control-height: 44px; }
+}
+@media (max-width: 560px) {
+  :root { --q-size-display: clamp(36px, 10vw, 44px); --q-size-section: clamp(28px, 7vw, 34px); }
+}
