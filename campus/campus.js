@@ -103,7 +103,10 @@ function conceptTeacherFiles(rows,readOnly=false){
  for(const f of items){const d=rows.find(d=>d.id===f.lesson_id),desc=add(el('div','file-description'),el('span','file-format',(f.filename||'Datei').split('.').pop().toUpperCase()),add(el('div'),el('strong','',f.title),el('p','muted',d.title)));const row=add(el('div','file-row'),desc);if(!readOnly)row.append(button('Herunterladen',()=>downloadMaterial(f)));else row.append(el('span','muted','Vorschau'));panel.append(row)}return panel
 }
 function conceptTeacherReports(rows,readOnly=false){
- const panel=el('section','dashboard-panel');for(const d of rows.filter(d=>d.date<=today()&&!['Entfallen','Verschoben'].includes(d.status))){const report=reports[d.id],left=add(el('div'),el('strong','',d.title),el('p','muted',formatCampusDate(d.date)+(report?' · '+report.count+' Teilnehmende':''))),right=el('div','actions');right.append(el('span','lesson-state',report?'Erfasst':'Offen'));if(!readOnly)right.append(button(report?'Bericht bearbeiten':'Bericht erfassen',()=>editReport(d),'primary'));panel.append(add(el('div','concept-mini'),left,right))}
+ const panel=el('section','dashboard-panel');for(const d of rows.filter(d=>d.date<=today()&&!['Entfallen','Verschoben'].includes(d.status))){const report=reports[d.id],left=add(el('div'),el('strong','',d.title),el('p','muted',formatCampusDate(d.date)+(report?' · '+report.count+' Teilnehmende':''))),right=el('div','actions');const status=report?'Erfasst':'Offen';
+ const badge=el('span','lesson-state',status);
+ badge.dataset.status=status;
+ right.append(badge);if(!readOnly)right.append(button(report?'Bericht bearbeiten':'Bericht erfassen',()=>editReport(d),'primary'));panel.append(add(el('div','concept-mini'),left,right))}
  if(!panel.childElementCount)panel.append(el('p','muted','Noch keine fälligen Unterrichtsberichte.'));return panel
 }
 function conceptTeacherPage(page,rows,readOnly=false){

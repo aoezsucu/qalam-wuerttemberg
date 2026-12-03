@@ -126,8 +126,8 @@ header{padding:0 0 18px;min-height:60px;font-size:12px;color:var(--muted)}
 #content .lesson-list .lecturer{color:#536970;font-weight:400}
 #content .lesson-list .lesson-side{padding:14px 20px;background:#f8faf9;border-color:#e4ece7;gap:12px}
 
-.lesson-state[data-status="Bestätigt"]{background:var(--color-success-soft);color:var(--color-success)}
-.lesson-state[data-status="Verschoben"],.lesson-state[data-status="Entfallen"]{background:var(--color-warning-soft);color:var(--color-warning)}
+.lesson-state[data-status="Bestätigt"],.lesson-state[data-status="Erfasst"]{background:var(--color-success-soft);color:var(--color-success)}
+.lesson-state[data-status="Verschoben"],.lesson-state[data-status="Entfallen"],.lesson-state[data-status="Offen"]{background:var(--color-warning-soft);color:var(--color-warning)}
 
 .recording-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .recording-link:hover{background:var(--color-primary-dark)}.recording-password{width:100%;padding:8px;background:#eef3f6;border-radius:8px}.password{background:transparent;color:#172a32}
