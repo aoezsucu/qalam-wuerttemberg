@@ -84,7 +84,7 @@ if(toggle&&nav){
  document.addEventListener('keydown',event=>{if(event.key==='Escape' && nav.classList.contains('open')){setMenu(false);toggle.focus();}});
  document.addEventListener('click',event=>{if(!nav.contains(event.target)&&!toggle.contains(event.target))setMenu(false);});
  nav.addEventListener('focusout',()=>requestAnimationFrame(()=>{if(!nav.contains(document.activeElement)&&document.activeElement!==toggle)setMenu(false);}));
- window.matchMedia('(min-width: 901px)').addEventListener('change',()=>setMenu(false));
+ window.matchMedia('(min-width: 1101px)').addEventListener('change',()=>setMenu(false));
 }
 document.getElementById('year')?.replaceChildren(document.createTextNode(new Date().getFullYear()));
 init().catch(err=>console.error('Qalam content:',err));

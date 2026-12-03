@@ -102,3 +102,26 @@
 @media (max-width: 560px) {
   :root { --q-size-display: clamp(36px, 10vw, 44px); --q-size-section: clamp(28px, 7vw, 34px); }
 }
+
+/* Shared component primitives. Page sheets own only placement and contextual variants. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:where(button,input,select,textarea){font:inherit}
+:where(button:not(.nav-toggle),.btn,.nav-cta,.button,.paths a,.recording-link){
+ display:inline-flex;align-items:center;justify-content:center;gap:var(--q-space-2);
+ min-height:var(--q-control-height);max-width:100%;padding:0 var(--q-space-3);
+ border:1px solid var(--q-control-border);border-radius:var(--q-radius-control);
+ background:var(--q-surface);color:var(--q-primary);font-size:var(--q-size-ui);
+ line-height:var(--q-leading-ui);font-weight:var(--q-weight-medium);
+ text-decoration:none;text-align:center;cursor:pointer;overflow-wrap:anywhere
+}
+:where(button:not(.nav-toggle),.btn,.nav-cta,.button,.paths a,.recording-link):hover{background:var(--q-soft)}
+:where(.primary,.btn-blue,.nav-cta,.button,.paths a,.recording-link){background:var(--q-primary);border-color:var(--q-primary);color:var(--q-on-primary)}
+:where(.primary,.btn-blue,.nav-cta,.button,.paths a,.recording-link):hover{background:var(--q-primary-dark);border-color:var(--q-primary-dark)}
+:where(button:disabled,input:disabled,select:disabled,textarea:disabled){background:var(--q-disabled-surface);color:var(--q-disabled);border-color:var(--q-border);cursor:not-allowed}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:var(--q-focus-width) solid var(--q-accent);outline-offset:var(--q-focus-offset)}
+:where(.eyebrow,.section-kicker,.teacher-kicker,.dashboard-kicker,.cover-label,.navlabel,.module-line,.news-date,.counter){
+ font-size:var(--q-size-caption);line-height:var(--q-leading-ui);font-weight:var(--q-weight-medium);letter-spacing:var(--q-tracking-label);text-transform:uppercase;color:var(--q-primary)
+}
+:where(.icon){width:var(--q-icon-size);height:var(--q-icon-size);flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:var(--q-icon-stroke);stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
