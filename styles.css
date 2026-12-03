@@ -197,4 +197,5 @@ body[data-page="legal"] .nav-wrap nav a{font-size:var(--q-size-nav);font-weight:
  .footer-main{grid-template-columns:1fr;gap:var(--q-space-4)}
  .footer-links{grid-column:auto}
  .legal-page{padding-block:var(--q-space-8)}
+ .legal-inner h1{font-size:var(--q-size-page-mobile)}
 }

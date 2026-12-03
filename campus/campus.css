@@ -178,7 +178,7 @@ dialog form>.pair:last-child{margin-top:var(--q-space-2)}
 .login-panel .muted{font-size:var(--q-size-ui)}
 .auth-links{display:flex;justify-content:space-between;gap:var(--q-space-2);flex-wrap:wrap}
 .auth-links button{padding-inline:0}
-@media(min-width:1440px){.teacher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1440px){.teacher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.user-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1279px){:root{--shell-width:212px}.campus-table table{font-size:var(--q-size-nav)}.teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1023px){
   body:not(.signed-out){display:block}

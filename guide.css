@@ -60,7 +60,10 @@ section{padding-block:clamp(40px,6vw,80px);border-bottom:1px solid var(--q-borde
 details{border-bottom:1px solid var(--q-border);padding-block:var(--q-space-3);margin-block:var(--q-space-2)}
 summary{min-height:var(--q-control-height);cursor:pointer;font-weight:var(--q-weight-medium)}
 .table-wrap{overflow:auto;max-width:100%;border:1px solid var(--q-border);border-radius:var(--q-radius-card)}
-table{border-collapse:collapse;width:100%;min-width:480px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:0}
+th:first-child{width:30%}
+th:nth-child(2){width:46%}
+th:last-child{width:24%}
 th,td{text-align:left;padding:var(--q-space-3);border-bottom:1px solid var(--q-border);overflow-wrap:anywhere;vertical-align:top}
 th{background:var(--q-subtle);color:var(--q-muted);font-size:var(--q-size-ui);font-weight:var(--q-weight-medium)}
 tbody tr:last-child td{border-bottom:0}
@@ -76,7 +79,7 @@ footer>a{min-height:var(--q-control-height);display:inline-flex;align-items:cent
 .guide-sequence-steps h4,.guide-sequence-steps p{margin:0}
 .guide-sequence-steps h4{margin-bottom:4px}
 @media(max-width:900px){main,footer{width:calc(100% - 40px)}header{padding-inline:20px;min-height:64px}.cols,.viewer{grid-template-columns:1fr}.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){main,footer{width:calc(100% - 32px)}header{padding-inline:16px}.brand{font-size:var(--q-size-card)}.brand img{width:34px;height:34px}.three,.text-grid{grid-template-columns:1fr}.note,.three article,.text-grid article,.shahada,.contact{padding:var(--q-space-4)}.paths a{flex:1 1 140px}.chapters{gap:4px 12px}.chapters a{flex:1 1 100px}.guide-sequence-steps{padding-inline-start:var(--q-space-5)}}
+@media(max-width:600px){main,footer{width:calc(100% - 32px)}header{padding-inline:16px}.brand{font-size:var(--q-size-card)}.brand img{width:34px;height:34px}.three,.text-grid{grid-template-columns:1fr}.note,.three article,.text-grid article,.shahada,.contact{padding:var(--q-space-4)}.paths a{flex:1 1 140px}.chapters{gap:4px 12px}.chapters a{flex:1 1 100px}.guide-sequence-steps{padding-inline-start:var(--q-space-5)}th,td{font-size:var(--q-size-ui);padding:var(--q-space-2);hyphens:auto}}
 @media print{
  html{font-size:12px;scroll-behavior:auto}
  header,.chapters,.steps,.controls,.media,.video-wrap,footer,.viewer,.guide-sequence .animation-frame{display:none}
