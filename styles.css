@@ -21,6 +21,7 @@ p{color:var(--q-muted)}
 .ann-sep{height:12px;width:1px;background:var(--q-decorative-ring);margin-inline:4px}
 .site-header{position:sticky;top:0;z-index:20;background:var(--q-surface);border-bottom:1px solid var(--q-border)}
 .nav-wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:var(--q-space-4)}
+body[data-page="legal"] .nav-wrap nav a{font-size:var(--q-size-nav);font-weight:var(--q-weight-medium);color:var(--q-primary);text-align:right}
 .brand{display:inline-flex;align-items:center;gap:var(--q-space-2);min-width:0;color:var(--q-primary);flex:none}
 .brand img{width:46px;height:46px;object-fit:contain}
 .brand-word{display:grid;gap:4px;line-height:1}

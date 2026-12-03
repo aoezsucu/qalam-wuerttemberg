@@ -38,6 +38,8 @@ section{padding-block:clamp(40px,6vw,80px);border-bottom:1px solid var(--q-borde
 .note p:last-child,.three article p:last-child,.text-grid article p:last-child{margin-bottom:0}
 .shahada{background:var(--q-primary-dark);color:var(--q-on-primary);margin-top:var(--q-space-6);padding:var(--q-space-6)}
 .shahada .eyebrow,.shahada small{color:var(--q-on-primary-muted)}
+.shahada a{color:var(--q-on-primary);text-decoration:underline}
+.shahada :is(a,button):focus-visible{outline-color:var(--q-on-primary)}
 .arabic,main [lang="ar"]{font-family:var(--q-font-arabic);font-size:clamp(1.8rem,4.5vw,2.65rem);line-height:2.05;direction:rtl;text-align:right}
 .three article,.text-grid article,.viewer{border:1px solid var(--q-border);background:var(--q-surface)}
 .num{font-size:var(--q-size-feature);color:var(--q-primary);font-weight:var(--q-weight-medium)}

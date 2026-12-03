@@ -14,6 +14,7 @@ strong{font-weight:var(--q-weight-medium)}
 .muted,small{font-size:var(--q-size-caption);color:var(--q-muted);font-weight:var(--q-weight-regular)}
 svg{width:var(--q-icon-size);height:var(--q-icon-size);fill:none;stroke:currentColor;stroke-width:var(--q-icon-stroke);stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dashboard-link,.auth-links button{border-color:transparent;background:transparent}
+.dashboard-link:hover:not(:disabled),.auth-links button:hover:not(:disabled){background:var(--q-soft)}
 .danger{color:var(--q-danger);border-color:var(--q-border);background:var(--q-surface)}
 .danger:hover:not(:disabled){background:var(--q-danger-soft);border-color:var(--q-danger)}
 input:not([type="checkbox"]):not([type="hidden"]),select,textarea{display:block;width:100%;min-width:0;min-height:var(--q-control-height);padding:6px var(--q-space-3);border:1px solid var(--q-control-border);border-radius:var(--q-radius-control);background:var(--q-surface);color:var(--q-ink);font-size:var(--q-form-size);line-height:var(--q-leading-ui)}
@@ -86,8 +87,8 @@ main header>span{font-size:var(--q-size-caption);color:var(--q-muted)}
 .concept-hero .eyebrow,.hero .eyebrow,.concept-hero p,.hero p{color:var(--q-on-primary-muted)}
 .concept-hero .actions{margin-top:var(--q-space-2)}
 .concept-hero .actions:empty{display:none}
-.concept-hero button,.concept-hero .recording-link{background:var(--q-on-primary);border-color:var(--q-on-primary);color:var(--q-primary)}
-.concept-hero button:hover,.concept-hero .recording-link:hover{background:var(--q-soft)}
+.concept-hero button:not(:disabled),.concept-hero .recording-link{background:var(--q-on-primary);border-color:var(--q-on-primary);color:var(--q-primary)}
+.concept-hero button:hover:not(:disabled),.concept-hero .recording-link:hover{background:var(--q-soft);border-color:var(--q-on-primary)}
 .concept-hero :is(button,a):focus-visible{outline-color:var(--q-on-primary)}
 .concept-hero-date{display:grid;gap:4px;padding-left:var(--q-space-4);border-left:1px solid var(--q-decorative-ring);color:var(--q-on-primary-muted);font-size:var(--q-size-caption);font-weight:var(--q-weight-medium);letter-spacing:var(--q-tracking-label);overflow-wrap:anywhere}
 .concept-hero-date strong{font-size:56px;letter-spacing:-.04em;line-height:1;color:var(--q-on-primary);font-weight:var(--q-weight-bold);font-variant-numeric:tabular-nums}

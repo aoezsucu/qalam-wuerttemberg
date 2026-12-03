@@ -107,7 +107,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :where(button,input,select,textarea){font:inherit}
-:where(button:not(.nav-toggle),.btn,.nav-cta,.button,.paths a,.recording-link){
+:where(button:not(.nav-toggle)),.btn,.nav-cta,.button,.paths a,.recording-link{
  display:inline-flex;align-items:center;justify-content:center;gap:var(--q-space-2);
  min-height:var(--q-control-height);max-width:100%;padding:0 var(--q-space-3);
  border:1px solid var(--q-control-border);border-radius:var(--q-radius-control);
@@ -115,10 +115,10 @@
  line-height:var(--q-leading-ui);font-weight:var(--q-weight-medium);
  text-decoration:none;text-align:center;cursor:pointer;overflow-wrap:anywhere
 }
-:where(button:not(.nav-toggle),.btn,.nav-cta,.button,.paths a,.recording-link):hover{background:var(--q-soft)}
-:where(.primary,.btn-blue,.nav-cta,.button,.paths a,.recording-link){background:var(--q-primary);border-color:var(--q-primary);color:var(--q-on-primary)}
-:where(.primary,.btn-blue,.nav-cta,.button,.paths a,.recording-link):hover{background:var(--q-primary-dark);border-color:var(--q-primary-dark)}
-:where(button:disabled,input:disabled,select:disabled,textarea:disabled){background:var(--q-disabled-surface);color:var(--q-disabled);border-color:var(--q-border);cursor:not-allowed}
+:where(button:not(.nav-toggle)):hover,.btn:hover,.nav-cta:hover,.button:hover,.paths a:hover,.recording-link:hover{background:var(--q-soft)}
+.primary,.btn-blue,.nav-cta,.button,.paths a,.recording-link{background:var(--q-primary);border-color:var(--q-primary);color:var(--q-on-primary)}
+.primary:not(:disabled):hover,.btn-blue:hover,.nav-cta:hover,.button:hover,.paths a:hover,.recording-link:hover{background:var(--q-primary-dark);border-color:var(--q-primary-dark)}
+button:disabled,input:disabled,select:disabled,textarea:disabled{background:var(--q-disabled-surface);color:var(--q-disabled);border-color:var(--q-border);cursor:not-allowed}
 :where(button,a,input,select,textarea,summary):focus-visible{outline:var(--q-focus-width) solid var(--q-accent);outline-offset:var(--q-focus-offset)}
 :where(.eyebrow,.section-kicker,.teacher-kicker,.dashboard-kicker,.cover-label,.navlabel,.module-line,.news-date,.counter){
  font-size:var(--q-size-caption);line-height:var(--q-leading-ui);font-weight:var(--q-weight-medium);letter-spacing:var(--q-tracking-label);text-transform:uppercase;color:var(--q-primary)
