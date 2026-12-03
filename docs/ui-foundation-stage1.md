@@ -29,3 +29,27 @@ The counts are source transformation counts, not browser test results. All refer
 ## Acceptance limits / stage 2
 
 Actual authenticated role screens, full rendered font fallbacks, browser computed styles, color contrast across every component state, keyboard interaction, layout/overflow at 390/768/1440, Safari/Firefox, physical devices, print, and data/auth regression have NOT been tested on this revision. The working environment cannot resolve the Pages hostname (curl DNS error). The source is not an approved visual release. Stage 2 should inspect every role/view and public route against real screenshots, remove remaining proven dead rules only after computed-style and interaction comparisons, check accessible contrast and mobile text wrapping, then review the result. No production merge or manual deploy.
+
+## Follow-up source cleanup
+
+Removed earlier visual properties superseded by later declarations in the same selector and conditional scope; kept different-specificity and layout rules for browser validation. Removed never-displayed bottom-navigation presentation rules (the existing `#mobile-nav` hidden guard, left rail, HTML and JS remain). The public contact caption selectors now have matching specificity without `!important`; obsolete module top-border decoration was removed. Corrected dark login copy, dark hero focus contrast, restored 4px checkbox corners, standardized icon tokens, and neutralized legacy blue decorative rings. Guide steps use the standard control height. Hero actions now follow the responsive control height.
+
+- `styles.css`: 43 additional superseded declarations removed; 7 rule bodies emptied; 4 remaining important declarations.
+- `guide.css`: 0 additional superseded declarations removed; 0 rule bodies emptied; 0 remaining important declarations.
+- `campus/campus.css`: 109 additional superseded declarations removed; 26 rule bodies emptied; 12 remaining important declarations.
+
+Palette contrast calculations (WCAG relative luminance, static token pairs only, not a component audit):
+
+| Pair | Ratio |
+|---|---:|
+| primary on surface | 7.67:1 |
+| muted on paper | 5.56:1 |
+| warning on warning-soft | 5.61:1 |
+| success on success-soft | 6.22:1 |
+| danger on danger-soft | 6.67:1 |
+| control border on surface | 3.56:1 |
+| white on gradient endpoint | 5.90:1 |
+| muted on gradient endpoint | 5.07:1 |
+| white focus on gradient endpoint | 5.90:1 |
+
+The first table documents the initial pass; these follow-up counts are additional. Actual rendering and page-level compliance remain unverified. CSS character count can grow because descriptive shared token references replace short literals and the formerly minified rules are readable. The goal is less contradictory source, not a claim of smaller network transfer.

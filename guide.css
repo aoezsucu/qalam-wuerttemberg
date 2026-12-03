@@ -7,7 +7,7 @@ body {margin: 0; background: var(--q-surface); color: var(--q-ink); font: var(--
 a {color: var(--q-primary); text-underline-offset: 4px; }
 button,a,input,summary {-webkit-tap-highlight-color: transparent; }
 a:focus-visible,button:focus-visible,summary:focus-visible {outline: var(--q-focus-width) solid var(--q-accent); outline-offset: var(--q-focus-offset); }
-header {height: 85px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(5vw,20px); background: #fffefbf5; border-bottom: 1px solid var(--q-border); position: sticky; top: 0; z-index: 10; }
+header {height: 85px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(5vw,20px); background: var(--q-surface); border-bottom: 1px solid var(--q-border); position: sticky; top: 0; z-index: 10; }
 .brand {display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 26px; font-weight: var(--q-weight-bold); line-height: 1; }
 .brand small {display: block; font-size: 9px; letter-spacing: 3px; margin-top: 6px; }
 header>a:last-child {font-size: var(--q-size-ui); }
@@ -15,7 +15,7 @@ header>a:last-child {font-size: var(--q-size-ui); }
 .skip:focus {top: 0; background: var(--q-surface); z-index: 20; }
 main {max-width: 1160px; margin: auto; padding: 0 28px; }
 section {padding: 78px 0; border-bottom: 1px solid var(--q-border); }
-.intro {padding-top: 84px; background: radial-gradient(ellipse at top right,#dcefe4,transparent 65%); }
+.intro {padding-top: 84px; background: radial-gradient(ellipse at top right,var(--q-soft),transparent 65%); }
 h1 {font-size: var(--q-size-display); line-height: var(--q-leading-tight); letter-spacing: var(--q-tracking-display); margin: 18px 0 30px; font-weight: var(--q-weight-bold); }
 h1 em {font-style: normal; color: var(--q-primary); }
 h2 {font-size: var(--q-size-section); line-height: var(--q-leading-tight); letter-spacing: var(--q-tracking-display); margin: 10px 0 28px; font-weight: var(--q-weight-bold); }
@@ -50,7 +50,7 @@ button,.button,.paths a {font: inherit; font-size: var(--q-size-ui); border: 1px
 button:disabled {opacity: .35; cursor: default; }
 .button,.paths a {background: var(--q-primary); color: var(--q-on-primary); }
 .steps {display: flex; flex-wrap: wrap; gap: var(--q-space-2); margin: 14px 0; }
-.steps button {padding: 6px var(--q-space-3); font-size: var(--q-size-nav); }
+.steps button {padding: 0 var(--q-space-3); font-size: var(--q-size-ui); min-height: var(--q-control-height); }
 .steps button[aria-current=true] {background: var(--q-ink); color: var(--q-on-primary); }
 .media {display: flex; gap: var(--q-space-3); flex-wrap: wrap; align-items: center; font-size: var(--q-size-ui); }
 .gif-panel img,video {display: block; width: 100%; max-width: 720px; margin: 15px auto; border-radius: var(--q-radius-card); }

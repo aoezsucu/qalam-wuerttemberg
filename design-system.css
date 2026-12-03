@@ -78,12 +78,15 @@
   --q-space-10: 40px;
   --q-space-12: 48px;
   --q-space-16: 64px;
+  --q-radius-checkbox: 4px;
   --q-radius-control: 8px;
   --q-radius-card: 12px;
   --q-radius-pill: 999px;
   --q-shadow-card: 0 2px 6px #163c4b05, 0 8px 26px #163c4b04;
   --q-shadow-feature: 0 8px 24px #123b5015;
   --q-shadow-overlay: 0 12px 40px #172e3b26;
+  --q-overlay: #172e3b99;
+  --q-decorative-ring: #ffffff29;
   --q-icon-size: 20px;
   --q-icon-size-small: 16px;
   --q-icon-stroke: 1.65;
