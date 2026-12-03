@@ -18,7 +18,75 @@ function link(txt,url){let a=el('a','',txt);a.href=url;a.target='_blank';a.rel='
 function lesson(d){const card=el('article','lesson'),dt=new Date(d.date+'T12:00:00');const schedule=el('div','schedule');add(schedule,el('span','schedule-day',dt.toLocaleDateString('de-DE',{weekday:'short'})),el('strong','schedule-date',dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})),el('span','schedule-time',d.time?d.time+' Uhr':'Zeit offen'));const body=el('div','lessonbody');add(body,el('h3','',d.title),el('p','lecturer',d.teacher));const side=el('div','lesson-side'),actions=el('div','actions');const rec=safeZoom(d.recording),live=safeZoom(d.live);let label=d.status==='Bestätigt'?(rec?'Aufzeichnung verfügbar':d.date<today()?'Aufzeichnung ausstehend':'Bestätigt'):d.status==='Unbestätigt'?'Termin vorläufig':d.status;const state=el('span','lesson-state',label);state.dataset.status=d.status;side.append(state);if(admin){for(const f of files.filter(f=>f.lesson_id===d.id)){actions.append(button(f.title+' herunterladen',()=>downloadMaterial(f)),button('Datei entfernen',async()=>{if(!confirm('Datei entfernen?'))return;try{check(await client.storage.from('qalam-teaching').remove([f.object_path]));check(await client.from('campus_materials').delete().eq('id',f.id));await refresh()}catch(e){notify(e)}}))}actions.append(button('Material hinzufügen',()=>editMaterial(d)),button('Bearbeiten',()=>edit(d)),button('Entfernen',()=>{if(confirm('Diesen Unterricht wirklich entfernen?'))removeLesson(d.id)}))}else if(d.status==='Bestätigt'){if(rec){const open=link('Aufzeichnung öffnen',rec);open.className='recording-link';actions.append(open);if(d.password){const pass=el('div','recording-password');add(pass,el('span','muted','Passwort'),el('span','password',d.password),button('Kopieren',async()=>{try{await navigator.clipboard.writeText(d.password)}catch{alert('Bitte Passwort manuell kopieren.')}}));actions.append(pass)}}if(live&&d.date>=today()){const liveLink=link('Live teilnehmen',live);liveLink.className='recording-link';actions.append(liveLink)}}if(actions.childElementCount)side.append(actions);const cover=el('div','lesson-cover');cover.dataset.subject=/Sîra|Mekka|Offenbarung/i.test(d.title)?'sira':/Nafs/i.test(d.title)?'nafs':'fiqh';add(cover,el('span','cover-label','GRUNDLAGENKURS / MODUL '+d.module),el('span','cover-subject',cover.dataset.subject==='sira'?'Sîra':cover.dataset.subject==='nafs'?'Spiritualität':'Ilm al-Hâl'));return add(card,cover,schedule,body,side)}
 function lessonList(rows){const list=el('div','lesson-list');rows.forEach(x=>list.append(lesson(x)));return list}
 function section(title,rows){root.append(el('h2','',title));if(!rows.length)root.append(el('p','muted','Keine Termine vorhanden.'));if(rows.length)root.append(lessonList(rows))}
-function render(){root.replaceChildren();if(!role||!allowed[role].includes(view))return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='teacher'){renderTeacher();return}if(view==='materials'){renderMaterials();return}if(view==='users'){renderUsers();return}if(view==='reports'){renderReports();return}let ordered=[...data].sort((a,b)=>a.date.localeCompare(b.date)),past=ordered.filter(x=>x.date<today()).reverse(),future=ordered.filter(x=>x.date>=today());if(view==='overview'){const hero=el('div','hero');add(hero,el('span','eyebrow','QALAM WÜRTTEMBERG · GRUNDLAGENKURS'),el('h1','','Willkommen im Campus.'),el('p','','Dein Unterricht, deine Termine und deine Aufzeichnungen an einem Ort. Lesen, Lernen, Leben.'));root.append(hero);const stats=el('div','stats');[[data.length,'Unterrichtstermine'],[past.length,'Vergangene Termine'],[data.filter(x=>x.status==='Bestätigt'&&safeZoom(x.recording)).length,'Aufzeichnungen']].forEach(([n,t])=>stats.append(add(el('div','stat'),el('strong','',n),el('span','',t))));root.append(stats);section('Nächster Unterricht',future.slice(0,1));section('Zuletzt im Archiv',past.slice(0,3));return}
+/* Student dashboard: derived exclusively from the authorized lesson snapshot. */
+function dashboardNavigate(next){
+  if(role!=='student'||!allowed.student.includes(next))return;
+  view=next;render();window.scrollTo({top:0,behavior:'auto'});
+  root.querySelector('h1')?.focus({preventScroll:true});
+}
+function dashboardHeading(title,action,target){
+  const row=el('div','dashboard-heading');
+  row.append(el('h2','',title));
+  if(action)row.append(button(action,()=>dashboardNavigate(target),'dashboard-link'));
+  return row;
+}
+function dashboardEmpty(title,description){
+  return add(el('div','dashboard-empty'),el('strong','',title),el('p','muted',description));
+}
+function renderStudentDashboard(ordered){
+  const date=today();
+  const rows=ordered.filter(d=>d.published&&enrollments.some(e=>e.module===d.module)).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99:99').localeCompare(b.time||'99:99'));
+  const accessibleModules=modules.map((name,i)=>({name,i})).filter(m=>enrollments.some(e=>e.module===m.i));
+  const upcoming=rows.filter(d=>d.date>=date&&d.status!=='Entfallen'&&d.status!=='Verschoben');
+  const recordings=rows.filter(d=>d.date<=date&&d.status==='Bestätigt'&&safeZoom(d.recording)).reverse();
+  const hero=el('section','dashboard-welcome');
+  const welcome=el('div','dashboard-welcome-copy'),heading=el('h1','','Dein Campus. Dein Lernweg.');
+  heading.tabIndex=-1;
+  add(welcome,el('span','eyebrow','QALAM BILDUNGSAKADEMIE / LERNBEREICH'),heading,el('p','','Hier findest du deine freigeschalteten Module, den nächsten Unterricht und verfügbare Aufzeichnungen.'),add(el('div','dashboard-welcome-actions'),button('Unterrichtsarchiv',()=>dashboardNavigate('archive'),'primary'),button('Meine Module',()=>dashboardNavigate('modules'))));
+  const calendar=add(el('div','dashboard-date'),el('span','','HEUTE'),el('strong','',new Date(date+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'})),el('span','',new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',year:'numeric'})));
+  add(hero,welcome,calendar);root.append(hero);
+  const stats=el('div','dashboard-stats');
+  for(const [number,label,detail,target] of [[accessibleModules.length,'Meine Module','Freigeschaltete Module','modules'],[upcoming.length,'Kommende Termine','Ab heute, ohne abgesagte und verschobene Termine','upcoming'],[recordings.length,'Aufzeichnungen','Verfügbare Unterrichtsvideos','archive']]){
+    const card=button('',()=>dashboardNavigate(target),'dashboard-stat');
+    add(card,el('span','dashboard-stat-label',label),el('strong','',number),el('span','dashboard-stat-detail',detail));stats.append(card);
+  }
+  root.append(stats);
+  const mainGrid=el('div','dashboard-main-grid'),nextPanel=el('section','dashboard-panel'),modulePanel=el('section','dashboard-panel');
+  nextPanel.append(dashboardHeading('Nächster Unterricht','Alle Termine','upcoming'));
+  const next=upcoming[0];
+  if(next){
+    const focus=el('article','dashboard-next');
+    const day=new Date(next.date+'T12:00:00');
+    const dateTile=add(el('div','dashboard-date-tile'),el('span','',day.toLocaleDateString('de-DE',{month:'short'})),el('strong','',day.getDate()),el('span','',day.toLocaleDateString('de-DE',{weekday:'short'})));
+    const copy=add(el('div','dashboard-next-copy'),el('span','dashboard-kicker',next.module===0?'Vorbereitungskurs':'Modul '+next.module),el('h3','',next.title),el('p','muted',next.teacher||'Referent noch offen'),el('p','dashboard-next-time',next.time?next.time+' Uhr':'Uhrzeit noch offen'));
+    const status=el('span','lesson-state',next.status==='Bestätigt'?'Bestätigt':'Termin vorläufig');status.dataset.status=next.status;copy.append(status);
+    add(focus,dateTile,copy);nextPanel.append(focus);
+    const live=safeZoom(next.live);
+    const controls=el('div','dashboard-panel-actions');
+    if(next.status==='Bestätigt'&&live){const a=link('Live teilnehmen',live);a.className='recording-link';controls.append(a)}
+    controls.append(button('Unterrichtstermine ansehen',()=>dashboardNavigate('upcoming')));
+    nextPanel.append(controls);
+  }else nextPanel.append(dashboardEmpty('Noch kein kommender Termin','Neue Termine erscheinen hier, sobald sie veröffentlicht werden.'));
+  modulePanel.append(dashboardHeading('Meine Module','Modulübersicht','modules'));
+  if(!accessibleModules.length)modulePanel.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));
+  const moduleList=el('div','dashboard-module-list');
+  for(const m of accessibleModules){
+    const lessons=rows.filter(d=>d.module===m.i),videos=recordings.filter(d=>d.module===m.i);
+    const item=el('div','dashboard-module-row');
+    const mark=el('span','dashboard-module-number',String(m.i).padStart(2,'0'));
+    const name=m.name.includes(' – ')?m.name.split(' – ').slice(1).join(' – '):m.name;
+    const details=add(el('div','dashboard-module-copy'),el('strong','',name),el('span','muted',lessons.length+' Termine · '+videos.length+' Aufzeichnungen'));
+    add(item,mark,details);moduleList.append(item);
+  }
+  modulePanel.append(moduleList);add(mainGrid,nextPanel,modulePanel);root.append(mainGrid);
+  const recent=el('section','dashboard-recordings');recent.append(dashboardHeading('Neueste verfügbare Aufzeichnungen','Zum Unterrichtsarchiv','archive'));
+  if(recordings.length)recent.append(lessonList(recordings.slice(0,3)));
+  else recent.append(dashboardEmpty('Noch keine Aufzeichnungen verfügbar','Sobald die Verwaltung eine Aufzeichnung freigibt, erscheint sie hier.'));
+  root.append(recent);
+  root.append(add(el('section','dashboard-help'),add(el('div'),el('strong','','So funktioniert dein Campus'),el('p','muted','Öffne eine Aufzeichnung über Zoom. Falls ein Passwort angezeigt wird, kopiere es und füge es in Zoom ein.')),button('Zum Unterrichtsarchiv',()=>dashboardNavigate('archive'))));
+}
+
+function render(){root.replaceChildren();if(!role||!allowed[role].includes(view))return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='teacher'){renderTeacher();return}if(view==='materials'){renderMaterials();return}if(view==='users'){renderUsers();return}if(view==='reports'){renderReports();return}let ordered=[...data].sort((a,b)=>a.date.localeCompare(b.date)),past=ordered.filter(x=>x.date<today()).reverse(),future=ordered.filter(x=>x.date>=today());if(view==='overview'&&role==='student'){renderStudentDashboard(ordered);return}if(view==='overview'){const hero=el('div','hero');add(hero,el('span','eyebrow','QALAM WÜRTTEMBERG · GRUNDLAGENKURS'),el('h1','','Willkommen im Campus.'),el('p','','Dein Unterricht, deine Termine und deine Aufzeichnungen an einem Ort. Lesen, Lernen, Leben.'));root.append(hero);const stats=el('div','stats');[[data.length,'Unterrichtstermine'],[past.length,'Vergangene Termine'],[data.filter(x=>x.status==='Bestätigt'&&safeZoom(x.recording)).length,'Aufzeichnungen']].forEach(([n,t])=>stats.append(add(el('div','stat'),el('strong','',n),el('span','',t))));root.append(stats);section('Nächster Unterricht',future.slice(0,1));section('Zuletzt im Archiv',past.slice(0,3));return}
 if(view==='modules'){root.append(el('h1','','Modulübersicht'));const list=el('div','modules');modules.forEach((m,i)=>{if(role==='student'&&!enrollments.some(e=>e.module===i))return;list.append(add(el('article','module'),el('span','tag',i===2?'Modulplan hinterlegt':'Lehrplan'),el('h3','',m)))});root.append(list);return}
 let rows=view==='archive'?past:view==='upcoming'?future:ordered;root.append(el('h1','',view==='archive'?'Unterrichtsarchiv':view==='upcoming'?'Nächster Unterricht':'Unterricht verwalten'));const bar=el('div','toolbar'),search=el('input');search.placeholder='Thema, Referent oder Datum suchen';search.setAttribute('aria-label','Unterricht suchen');bar.append(search);if(admin)bar.append(button('+ Unterricht hinzufügen',()=>edit(), 'primary'));root.append(bar);const results=el('div');root.append(results);function show(){results.replaceChildren();let q=search.value.toLocaleLowerCase('de-DE');let matches=rows.filter(d=>[d.title,d.teacher,d.date].some(v=>v.toLocaleLowerCase('de-DE').includes(q)));if(!matches.length)results.append(el('p','muted','Keine passenden Termine.'));if(matches.length)results.append(lessonList(matches))}search.addEventListener('input',show);show()}
 
