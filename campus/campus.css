@@ -729,12 +729,12 @@ main header>.account{margin-left:auto;gap:var(--space-1)}
 #content .concept-hero .eyebrow,#content .concept-hero-date span{color:var(--color-on-primary)}
 #content .concept-hero p{color:var(--color-on-primary-muted)}
 #content .concept-hero .concept-hero-status{color:var(--color-warning-on-dark)}
-#content .concept-hero-empty{min-height:128px;padding:var(--space-2) var(--space-3);gap:var(--space-2);background:var(--color-surface);color:var(--color-text);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
+#content .concept-hero-empty{min-height:128px;padding:var(--space-2) var(--space-3);gap:var(--space-2);background:var(--gradient-hero);color:var(--color-on-primary);border:0;border-radius:var(--radius-card);box-shadow:var(--shadow-feature)}
 #content .concept-hero-empty:after{display:none}
-#content .concept-hero-empty .eyebrow{color:var(--color-accent)}
-#content .concept-hero-empty h2{color:var(--color-text);margin:var(--space-half) 0}
-#content .concept-hero-empty p{color:var(--color-text-secondary);font-size:var(--font-size-body);margin:0;line-height:var(--line-height-body)}
-#content .concept-empty-visual{width:64px;height:64px;border:var(--border-width) solid var(--color-border);border-radius:var(--radius-card);background:var(--color-primary-soft);color:var(--color-primary)}
+#content .concept-hero-empty .eyebrow{color:var(--color-on-primary)}
+#content .concept-hero-empty h2{color:var(--color-on-primary);margin:var(--space-half) 0}
+#content .concept-hero-empty p{color:var(--color-on-primary-muted);font-size:var(--font-size-body);margin:0;line-height:var(--line-height-body)}
+#content .concept-empty-visual{width:64px;height:64px;border:var(--border-width) solid #ffffff36;border-radius:var(--radius-card);background:#ffffff0c;color:var(--color-on-primary)}
 #content .concept-empty-visual svg{width:32px;height:32px}
 #content .dashboard-panel,#content .concept-grid .dashboard-panel,#content .teacher-card,#content .modules .module,#content .concept-library-empty{padding:var(--card-padding);border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
 #content .campus-table,#content .campus-recordings{border-radius:var(--radius-card)}
@@ -781,7 +781,7 @@ main header .account #campus-mode,main header .account #campus-mode:hover,main h
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23125b6c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right var(--space-1) center;background-size:var(--icon-size) var(--icon-size)
 }
-main header .account #campus-mode{min-height:var(--control-height);font-size:var(--font-size-body);font-weight:var(--control-font-weight);padding:var(--space-1) var(--space-4) var(--space-1) var(--space-2);border:var(--border-width) solid var(--color-control-border);border-radius:var(--control-radius);color:var(--color-primary);background-color:var(--color-surface)}
+main header .account #campus-mode{width:160px;min-width:160px;max-width:100%;min-height:var(--control-height);font-size:var(--font-size-body);font-weight:var(--control-font-weight);padding:var(--space-1) var(--space-5) var(--space-1) var(--space-2);border:var(--border-width) solid var(--color-control-border);border-radius:var(--control-radius);color:var(--color-primary);background-color:var(--color-surface)}
 main header .account #campus-mode:hover{background-color:var(--color-primary-soft);border-color:var(--color-primary)}
 main header .account #campus-mode:focus-visible,main header .account #logout:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}
 main header .account #logout{min-height:var(--control-height);font-size:var(--control-font-size);font-weight:var(--control-font-weight);padding:var(--space-1) var(--control-padding-x);border:var(--border-width) solid var(--color-control-border);border-radius:var(--control-radius)}
@@ -822,4 +822,13 @@ main .notice{font-size:var(--warning-font-size);line-height:var(--line-height-he
 }
 @media(forced-colors:active){
   :is(#content,dialog,.login-panel,main header) select,main header .account #campus-mode,main header .account #campus-mode:hover,main header .account #campus-mode:disabled,#content .preview-tools .preview-select{appearance:auto;-webkit-appearance:auto;background-image:none}
+}
+
+/* Screenshot follow-up: reserve a separate arrow area for the native role
+   select; preserve the compact petrol empty-state and existing sidebar. */
+main header .account .mode-control{flex:0 1 auto;min-width:0}
+main header .account #campus-mode{background-position:right var(--space-2) center}
+@media(max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1100px){
+ main header .account .mode-control{max-width:100%}
+ main header .account #campus-mode{width:160px;min-width:0;max-width:100%}
 }
