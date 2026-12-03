@@ -145,7 +145,7 @@ function selectCampusMode(next){
 }
 function previewLessonRows(rows,kind){
  const list=el('div','campus-recordings');
- for(const d of rows){const row=el('article','campus-recording'),icon=add(el('div','recording-symbol'),campusIcon(kind==='archive'?'archive':'upcoming')),info=add(el('div','recording-info'),el('h3','',d.title),el('p','muted',formatCampusDate(d.date)+' · '+(d.time?d.time+' Uhr':'Zeit offen')+' · '+(d.teacher||'')+' · Modul '+d.module)),side=el('div','lesson-side');side.append(el('span','lesson-state',!d.published&&previewRole==='student'?'Entwurf':d.status==='Bestätigt'&&safeZoom(d.recording)?'Aufzeichnung verfügbar':d.status));if(kind==='teacher'){side.append(el('span','muted',files.filter(f=>f.lesson_id===d.id).length+' Materialien · '+(reports[d.id]?'Bericht vorhanden':'Bericht offen')))}add(row,icon,info,side);list.append(row)}
+ for(const d of rows){const row=el('article','campus-recording'),icon=add(el('div','recording-symbol'),campusIcon(kind==='archive'?'archive':'upcoming')),info=add(el('div','recording-info'),el('h3','',d.title),el('p','muted',formatCampusDate(d.date)+' · '+(d.time?d.time+' Uhr':'Zeit offen')+' · '+(d.teacher||'')+' · Modul '+d.module)),side=el('div','lesson-side');const state=el('span','lesson-state',!d.published&&previewRole==='student'?'Entwurf':d.status==='Bestätigt'&&safeZoom(d.recording)?'Aufzeichnung verfügbar':d.status);state.dataset.status=!d.published&&previewRole==='student'?'Entwurf':d.status;side.append(state);if(kind==='teacher'){side.append(el('span','muted',files.filter(f=>f.lesson_id===d.id).length+' Materialien · '+(reports[d.id]?'Bericht vorhanden':'Bericht offen')))}add(row,icon,info,side);list.append(row)}
  return rows.length?list:dashboardEmpty('Keine Einträge vorhanden','Für diese Auswahl sind noch keine passenden Termine hinterlegt.');
 }
 
@@ -260,7 +260,7 @@ function renderReports(){conceptIntro(null,'Unterrichtsberichte');for(const r of
 /* Responsive navigation presentation only; authorization stays in campusNavigate/updateCampusNav. */
 function closeCampusMenu(){const menu=$('#nav-toggle');$('aside').classList.remove('nav-open');menu.setAttribute('aria-expanded','false')}
 $('#nav-toggle').addEventListener('click',()=>{const open=$('aside').classList.toggle('nav-open');$('#nav-toggle').setAttribute('aria-expanded',String(open))});
-$('aside nav').addEventListener('click',e=>{if(e.target.closest('button[data-view]'))closeCampusMenu()});
+$('aside nav').addEventListener('click',e=>{if(e.target.closest('button[data-view]')){const wasOpen=$('aside').classList.contains('nav-open');closeCampusMenu();if(wasOpen&&matchMedia('(max-width:1023px)').matches){const heading=root.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('aside').classList.contains('nav-open')){closeCampusMenu();$('#nav-toggle').focus()}});
 showAccount(null);
 if(callbackError){confirmingEmail=false;$('#login-error').textContent='Dieser Link ist ungültig oder abgelaufen. Falls Sie Ihr Passwort zurücksetzen möchten, fordern Sie über „Passwort vergessen?“ einen neuen Link an. Falls Sie Ihre E-Mail-Adresse bestätigen möchten, wenden Sie sich an die Verwaltung.'}
