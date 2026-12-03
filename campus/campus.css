@@ -318,3 +318,96 @@ button:hover{background:#e8f4f5;border-color:#a9c8ce}.primary,.recording-link{ba
 .campus-recording .lesson-side{padding:0;background:transparent;border:0}.campus-recording .recording-symbol{border-radius:9px}.campus-recording .lesson-state{font-size:11px}.campus-recording .actions .recording-link{white-space:nowrap}
 @media(min-width:761px) and (max-width:1100px){.concept-hero{grid-template-columns:minmax(0,1fr) 110px;padding:27px 25px;gap:16px}.concept-hero-date{padding-left:15px}.concept-hero-date strong{font-size:56px}.concept-grid{gap:13px}.concept-grid .dashboard-panel{padding:18px}}
 @media(max-width:760px){.concept-intro{margin-bottom:20px}.concept-intro h1{font-size:32px;letter-spacing:-1.3px}.concept-intro p{font-size:13px}.concept-hero{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:21px 19px;min-height:0;border-radius:17px}.concept-hero-date{order:-1;flex-direction:row;align-items:center;gap:9px;padding:0 0 13px;border-left:0;border-bottom:1px solid #ffffff30}.concept-hero-date strong{order:-1;font-size:32px;letter-spacing:-1px}.concept-hero-date span{font-size:10px;letter-spacing:0}.concept-hero h2{font-size:24px}.concept-hero .actions button,.concept-hero .actions a{width:100%;min-height:44px}.concept-grid{grid-template-columns:1fr;gap:13px;margin-top:15px}.concept-grid .dashboard-panel{padding:17px}.concept-grid .dashboard-panel h2{font-size:18px}.concept-mini{font-size:12px;flex-wrap:wrap}.concept-filters input,.concept-filters select{max-width:none;flex-basis:100%}.concept-stats{margin:16px 0 18px}.concept-stats .stat span{font-size:11px}}
+
+
+/* Screenshot refinement — calmer page chrome, coherent empty states, legible type. */
+:root{background:#f3f6f7;color:#172e3b;--paper:#f3f6f7;--line:#dce5e8;--shadow:0 3px 14px #123b5008}
+body:not(.signed-out){background:#f3f6f7}
+main{min-width:0}
+main header{min-height:56px;margin-bottom:12px;padding-bottom:10px}
+main header>span{font-size:13px;font-weight:600;color:#52666e}
+.notice{background:transparent;border:0;border-left:2px solid #c7a46d;border-radius:0;color:#685631;padding:3px 0 3px 10px;margin:0 0 16px;font-size:12px;line-height:1.5}
+.preview-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #dce5e8;border-radius:10px;background:white;padding:11px 15px;margin-bottom:23px}
+.preview-caption{display:flex;flex-direction:column;gap:2px;flex:none;min-width:125px;color:#125b6c;font-size:13px;line-height:1.35}
+.preview-caption .muted{font-size:11px}
+.preview-tools .preview-select{flex:1;min-width:140px;width:auto;max-width:100%;font-size:13px;min-height:40px;padding:8px 11px;background:#f8fafb}
+.preview-drafts{display:flex;align-items:center;gap:7px;flex:none;white-space:nowrap;margin:0;font-size:12px;color:#405a62;cursor:pointer}
+.preview-drafts input{display:inline-block;margin:0;min-height:0;width:17px;height:17px;accent-color:#125b6c}
+.preview-explanation{font-size:12px;line-height:1.5;color:#6b542e;margin:-14px 0 20px}
+.concept-intro{margin:0 0 22px}
+.concept-intro h1{font-size:clamp(30px,3.8vw,44px);line-height:1.17;letter-spacing:-1.55px}
+.concept-intro .eyebrow{font-size:11px;letter-spacing:1.3px}
+.concept-intro p{font-size:15px;line-height:1.65;color:#52666e}
+.concept-hero{min-height:220px;padding:30px 34px;border-radius:15px}
+.concept-hero-empty{grid-template-columns:minmax(0,1fr) 145px}
+.concept-empty-visual{display:grid;place-items:center;justify-self:end;width:104px;height:104px;border:1px solid #ffffff36;border-radius:26px;background:#ffffff0c;color:#b9e2e4}
+.concept-empty-visual svg{width:53px;height:53px;stroke:currentColor;fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.concept-hero-empty h2{max-width:26ch}
+.concept-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.concept-grid .dashboard-panel{padding:23px;min-width:0}
+.concept-grid .dashboard-panel h2{font-size:19px;color:#172e3b;font-weight:750}
+.concept-grid .dashboard-heading{gap:7px}
+.concept-module .dashboard-module-copy strong{font-size:16px;line-height:1.45;color:#172e3b}
+.concept-module .dashboard-module-copy .muted{font-size:13px}
+.concept-module .dashboard-module-number{width:54px;height:54px;font-size:23px}
+.concept-module p{font-size:12px;line-height:1.6}
+.concept-mini{padding:12px 0;line-height:1.5;font-size:14px;color:#405a62}
+.concept-mini>strong{font-variant-numeric:tabular-nums;font-size:19px}
+.dashboard-heading h2{font-size:21px;line-height:1.3}
+.dashboard-link{font-size:13px}
+.concept-library-empty{display:flex;align-items:center;gap:16px;min-height:89px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;box-shadow:var(--shadow)}
+.concept-library-empty .recording-symbol{flex:none}
+.concept-library-empty strong{font-size:14px;color:#172e3b}
+.concept-library-empty p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#52666e}
+@media(min-width:761px) and (max-width:1100px){
+ .preview-tools{gap:9px;padding:10px 12px}
+ .preview-caption{min-width:105px}
+ .preview-tools .preview-select{min-width:160px}
+ .concept-grid .dashboard-panel{padding:18px}
+ .concept-grid .dashboard-panel h2{font-size:18px}
+ .concept-hero{padding:26px}
+}
+/* Also use mobile layout on touch-only narrow tablet / desktop-requested viewports. */
+@media(max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1100px){
+ body:not(.signed-out){display:block}
+ aside{position:static;height:auto;overflow:visible;padding:13px 18px;background:#fff;border:0;border-bottom:1px solid var(--line);box-shadow:none}
+ aside .brand{font-size:25px;padding:0;border:0;gap:9px}
+ aside .brand img{width:40px;height:40px}
+ aside nav,aside footer,aside .navlabel{display:none!important}
+ main{width:100%;max-width:720px;margin:0 auto;padding:0 18px calc(105px + env(safe-area-inset-bottom))}
+ main header{min-height:48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border:0;margin:0;padding:8px 0}
+ main header>span{font-size:12px}
+ .account{flex-wrap:wrap;gap:6px}
+ .account button{min-height:38px;font-size:12px}
+ .mode-control select{font-size:12px;max-width:140px;min-height:38px}
+ .mode-control>span{display:none}
+ .notice{font-size:11px;margin:3px 0 13px}
+ .preview-tools{padding:12px;gap:9px;margin-bottom:21px}
+ .preview-caption{min-width:0;flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between}
+ .preview-tools .preview-select{flex:1 1 100%;width:100%;min-width:0;min-height:44px;font-size:14px}
+ .preview-drafts{min-height:36px;font-size:13px;white-space:normal}
+ .preview-explanation{margin:-12px 0 18px}
+ .concept-intro h1{font-size:31px;letter-spacing:-1.1px}
+ .concept-intro p{font-size:14px}
+ .concept-hero,.concept-hero-empty{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:0;padding:22px 19px;border-radius:16px}
+ .concept-hero-empty{position:relative;padding-right:24px}
+ .concept-empty-visual{display:none}
+ .concept-hero h2{font-size:25px;line-height:1.25}
+ .concept-hero-date{order:-1;flex-direction:row;align-items:center;gap:9px;padding:0 0 13px;border:0;border-bottom:1px solid #ffffff30}
+ .concept-hero-date strong{order:-1;font-size:32px;letter-spacing:-1px}
+ .concept-hero .actions button,.concept-hero .actions a{width:100%;min-height:44px}
+ .concept-grid{grid-template-columns:1fr;gap:12px;margin-top:13px}
+ .concept-grid .dashboard-panel{padding:18px}
+ .concept-grid .dashboard-panel h2,.dashboard-heading h2{font-size:18px}
+ .concept-mini{font-size:13px}
+ .concept-library-empty{padding:15px;gap:12px}
+ .concept-library-empty strong{font-size:13px}
+ .concept-library-empty p{font-size:12px}
+ .concept-filters input,.concept-filters select{max-width:none;flex-basis:100%}
+ .mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:8;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:7px 5px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 20px #123b500a}
+ .mobile-nav button{border:0;background:transparent;color:#60717a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:53px;padding:5px 1px;font-size:11px;font-weight:650;line-height:1.2}
+ .mobile-nav button.active{color:#125b6c}
+ .mobile-nav svg{width:23px;height:23px}
+ .mobile-nav button.active svg{background:#e2f1f3;border-radius:9px;box-sizing:content-box;padding:5px 12px;margin-top:-5px;margin-bottom:-5px}
+}
+@media(max-width:360px){main{padding-inline:13px}.concept-intro h1{font-size:28px}.concept-hero h2{font-size:23px}.mobile-nav button{font-size:10px}}
