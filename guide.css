@@ -14,7 +14,7 @@ header>a:last-child {font-size: var(--q-size-ui); }
 .skip {position: absolute; top: -80px; }
 .skip:focus {top: 0; background: var(--q-surface); z-index: 20; }
 main {max-width: 1160px; margin: auto; padding: 0 28px; }
-section {padding: 78px 0; border-bottom: 1px solid var(--q-border); }
+section {border-bottom: 1px solid var(--q-border); padding: clamp(40px,6vw,72px) 0; }
 .intro {padding-top: 84px; background: radial-gradient(ellipse at top right,var(--q-soft),transparent 65%); }
 h1 {font-size: var(--q-size-display); line-height: var(--q-leading-tight); letter-spacing: var(--q-tracking-display); margin: 18px 0 30px; font-weight: var(--q-weight-bold); }
 h1 em {font-style: normal; color: var(--q-primary); }
@@ -27,22 +27,22 @@ p.lead {font-size: var(--q-size-card); max-width: 780px; }
 .pills {display: flex; gap: var(--q-space-3); flex-wrap: wrap; margin-top: 28px; }
 .pills span {padding: 5px 14px; background: var(--q-surface); border: 1px solid var(--q-border); border-radius: var(--q-radius-card); font-size: var(--q-size-nav); }
 .chapters {display: flex; gap: var(--q-space-5); flex-wrap: wrap; padding: 25px 0; border-bottom: 1px solid var(--q-border); font-size: var(--q-size-ui); }
-.chapters a {text-decoration: none; font-weight: var(--q-weight-medium); }
-.cols {display: grid; grid-template-columns: 1.7fr 1fr; gap: 38px; }
+.chapters a {text-decoration: none; font-weight: var(--q-weight-medium); display: inline-flex; align-items: center; min-height: var(--q-control-height); }
+.cols {display: grid; grid-template-columns: 1.7fr 1fr; gap: var(--q-space-6); }
 .note {padding: var(--q-space-6) 28px; border-left: 4px solid var(--q-primary); background: var(--q-soft); border-radius: var(--q-radius-card); margin: 25px 0; }
 .note p:last-child {margin-bottom: 0; }
 .shahada {background: var(--q-ink); color: var(--q-on-primary); border-radius: var(--q-radius-card); padding: var(--q-space-8); margin-top: 30px; }
 .shahada .eyebrow {color: var(--q-on-primary-muted); }
 .arabic {font-family: var(--q-font-arabic); font-size: 32px; line-height: 2; }
-.three,.text-grid {display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
-.three article,.text-grid article {border: 1px solid var(--q-border); border-radius: var(--q-radius-card); padding: 25px; }
+.three,.text-grid {display: grid; grid-template-columns: repeat(3,1fr); gap: var(--q-space-4); }
+.three article,.text-grid article {border: 1px solid var(--q-border); border-radius: var(--q-radius-card); padding: var(--q-space-5); }
 .text-grid {grid-template-columns: repeat(2,1fr); }
 .num {font-size: var(--q-size-page); color: var(--q-primary); }
 .caption {font-size: var(--q-size-ui); color: var(--q-muted); }
 .learning {margin: 30px 0; }
-.viewer {border: 1px solid var(--q-border); border-radius: var(--q-radius-card); overflow: hidden; display: grid; grid-template-columns: 1.2fr 1fr; background: var(--q-surface); }
+.viewer {border: 1px solid var(--q-border); border-radius: var(--q-radius-card); overflow: hidden; display: grid; grid-template-columns: 1.2fr 1fr; background: var(--q-surface); min-width: 0; }
 .viewer img {width: 100%; height: auto; display: block; }
-.step-copy {padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+.step-copy {display: flex; flex-direction: column; justify-content: center; padding: var(--q-space-5); }
 .counter {font-size: var(--q-size-caption); letter-spacing: var(--q-tracking-label); color: var(--q-primary); font-weight: var(--q-weight-medium); }
 .step-copy h3 {margin: 10px 0; }
 .controls {display: flex; gap: 10px; flex-wrap: wrap; margin-top: var(--q-space-4); }
@@ -57,7 +57,7 @@ button:disabled {opacity: .35; cursor: default; }
 .gif-panel[hidden] {display: none; }
 .video-wrap {margin-top: var(--q-space-5); }
 .video-wrap summary {font-weight: var(--q-weight-medium); }
-.paths {display: flex; gap: 15px; margin: 28px 0; }
+.paths {display: flex; gap: 15px; margin: 28px 0; flex-wrap: wrap; }
 .prayer-path {padding-top: 35px; }
 .prayer-path>h3 {font-size: var(--q-size-card); font-weight: var(--q-weight-medium); line-height: var(--q-leading-heading); letter-spacing: 0; }
 details {border: 1px solid var(--q-border); padding: 18px 22px; border-radius: var(--q-radius-card); margin: var(--q-space-5) 0; }
@@ -65,8 +65,8 @@ summary {cursor: pointer; font-weight: var(--q-weight-medium); }
 table {border-collapse: collapse; width: 100%; min-width: 480px; }
 th,td {text-align: left; padding: 15px; border-bottom: 1px solid var(--q-border); }
 th {background: var(--q-soft); }
-.table-wrap {overflow: auto; }
-.contact {background: var(--q-soft); padding: 45px; border-radius: var(--q-radius-card); margin-top: 45px; }
+.table-wrap {overflow: auto; max-width: 100%; }
+.contact {background: var(--q-soft);  border-radius: var(--q-radius-card); margin-top: 45px; padding: clamp(20px,4vw,40px); }
 #quellen ol {padding-left: 23px; }
 #quellen li {margin: var(--q-space-3) 0; }
 footer {max-width: 1160px; margin: auto; padding: 35px 28px; display: flex; flex-wrap: wrap; gap: 25px; font-size: var(--q-size-ui); }
@@ -74,13 +74,13 @@ footer button {font-size: var(--q-size-nav); }
 .all-steps {display: none; }
 @media(max-width:750px) {
   main {padding: 0 var(--q-space-5); }
-  section {padding: var(--q-space-12) 0; }
+  section { padding: clamp(40px,6vw,72px) 0; }
   .cols,.three,.text-grid,.viewer {grid-template-columns: 1fr; }
   h1 {letter-spacing: var(--q-tracking-display); }
-  .step-copy {padding: 22px; }
+  .step-copy { padding: var(--q-space-5); }
   .intro {padding-top: 52px; }
-  .contact {padding: 26px; }
-  .paths {flex-direction: column; }
+  .contact { padding: clamp(20px,4vw,40px); }
+  .paths {flex-direction: column; flex-wrap: wrap; }
   .chapters {gap: var(--q-space-3) 22px; }
   .arabic {font-size: 27px; }
   header {height: 72px; }
@@ -95,7 +95,7 @@ footer button {font-size: var(--q-size-nav); }
   .all-steps article {break-inside: avoid; margin: var(--q-space-5) 0; }
   .all-steps img {width: 45%; float: left; margin-right: var(--q-space-5); }
   .all-steps article:after {content: ''; display: block; clear: both; }
-  section {padding: 25px 0; }
+  section {padding:25px 0; }
   .cols,.three,.text-grid {display: block; }
   body {font-size: 12px; }
   h1 {font-size: 36px; }
