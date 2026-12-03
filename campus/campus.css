@@ -556,3 +556,62 @@ main header>span{font-size:13px;letter-spacing:.05px;color:#52666e}
 @media(max-width:360px){body:not(.signed-out){grid-template-columns:65px minmax(0,1fr)}body:not(.signed-out) main{padding-inline:10px}.concept-hero h2{font-size:21px}aside nav button:after{font-size:9px}.concept-grid .dashboard-panel{padding:13px}}
 /* Keep the actual hidden attribute authoritative after layout overrides. */
 body:not(.signed-out) aside[hidden],body:not(.signed-out) main[hidden],aside nav button[hidden],aside .navlabel[hidden],#mobile-nav[hidden]{display:none!important}
+
+
+/* Typography and control consistency — visual polish only.
+   Existing Concept 03 layout, left navigation, colors and responsive grids remain intact. */
+:root{--ui-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--ui-control-border:#dce5e8;--ui-control-radius:8px;--ui-control-ink:#125b6c;font-family:var(--ui-font)}
+body,button,input,select,textarea,dialog{font-family:var(--ui-font)}
+button,input,select,textarea{letter-spacing:normal}
+h1,h2,h3{font-family:var(--ui-font);font-weight:700;word-break:normal;overflow-wrap:break-word;text-wrap:balance}
+.concept-intro h1,#content>h1{font-weight:700;letter-spacing:-.035em;line-height:1.16;text-wrap:balance}
+.concept-intro p,#content>.muted{font-weight:400;line-height:1.65;color:#52666e}
+.concept-intro .eyebrow,.concept-hero .eyebrow,.concept-module .eyebrow{font-weight:650;letter-spacing:1.2px}
+.concept-hero-copy{min-width:0}
+.concept-hero h2{font-weight:700;letter-spacing:-.025em;line-height:1.24;max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.concept-hero-empty h2{max-width:100%}
+.concept-hero p{font-weight:400;line-height:1.6;color:#d2e8eb}
+.concept-hero-date strong{font-weight:700}
+.concept-grid .dashboard-panel h2,.dashboard-heading h2,#content>h2{font-weight:650;letter-spacing:-.025em}
+.concept-module .dashboard-module-copy strong,.concept-library-empty strong,.recording-info h3{font-weight:650}
+.concept-mini>strong{font-weight:650}
+main header>span{font-size:13px;font-weight:500;line-height:1.5;color:#52666e}
+.account{align-items:center}
+.account .mode-control{margin:0;gap:8px;align-items:center}
+.account .mode-control>span{font-size:12px;font-weight:500;letter-spacing:0;color:#52666e}
+.account #campus-mode,.account #logout,.account #account-role{
+ font-family:var(--ui-font);font-size:12px;font-weight:600;line-height:1.4;min-height:38px;
+ border:1px solid var(--ui-control-border);border-radius:var(--ui-control-radius);
+ padding:9px 12px;color:var(--ui-control-ink);box-shadow:none;letter-spacing:0;box-sizing:border-box
+}
+.account #campus-mode{margin:0;background:#fff;cursor:pointer;padding-right:25px}
+.account #logout{background:#fff}
+.account #account-role{display:inline-flex;align-items:center;justify-content:center;background:#e5f1f3;border-color:#d7e9ed;white-space:nowrap;cursor:default}
+.account #campus-mode:hover,.account #logout:hover{border-color:#a9c8ce;background:#f1f6f7;color:#125b6c}
+.account #campus-mode:focus-visible,.account #logout:focus-visible{outline:2px solid #167789;outline-offset:3px}
+.preview-caption strong{font-size:13px;font-weight:650;line-height:1.45;color:#125b6c}
+.preview-caption .muted{font-size:12px;font-weight:400;color:#52666e}
+.preview-tools .preview-select{font-family:var(--ui-font);font-size:13px;font-weight:500;line-height:1.4;min-height:38px;border:1px solid var(--ui-control-border);border-radius:var(--ui-control-radius);background:#fff;color:#172e3b;box-shadow:none;cursor:pointer}
+.preview-tools .preview-select:hover{border-color:#a9c8ce}
+.preview-tools .preview-drafts{font-size:12px;font-weight:500;line-height:1.45;color:#405860}
+.preview-tools .preview-drafts input{accent-color:#125b6c}
+#content button,dialog button,.recording-link{font-family:var(--ui-font);font-weight:600;line-height:1.4;letter-spacing:0;border-radius:var(--ui-control-radius)}
+#content button:not(.primary):not(.dashboard-link):not(.dashboard-stat),dialog button:not(.primary){color:#125b6c;border-color:var(--ui-control-border);background:#fff}
+#content button:not(.primary):not(.dashboard-link):not(.dashboard-stat):hover,dialog button:not(.primary):hover{background:#f1f6f7;border-color:#a9c8ce}
+#content .primary,dialog .primary,#content .recording-link{background:#125b6c;border-color:#125b6c;color:white}
+#content .primary:hover,dialog .primary:hover,#content .recording-link:hover{background:#0e4b59;border-color:#0e4b59}
+#content .concept-hero .actions button,#content .concept-hero .actions a{background:#fff;color:#125b6c!important;border-color:#fff;font-weight:600}
+#content .concept-hero .actions button:hover,#content .concept-hero .actions a:hover{background:#e5f1f3;border-color:#e5f1f3}
+#content .dashboard-link{background:transparent;border:0;color:#125b6c;font-weight:600}
+#content .dashboard-link:hover{background:transparent;text-decoration:underline}
+#content input:not([type="checkbox"]),#content select,dialog input:not([type="checkbox"]),dialog select,dialog textarea{font-family:var(--ui-font);border-color:var(--ui-control-border);border-radius:var(--ui-control-radius);color:#172e3b}
+aside nav button{font-weight:500}
+aside nav button.active{font-weight:650}
+aside .navlabel{font-weight:650}
+@media(max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1100px){
+ .account #campus-mode,.account #logout,.account #account-role{font-size:11px;min-height:36px;padding:8px 9px}
+ .account #campus-mode{padding-right:21px}
+ .preview-caption .muted{font-size:11px}
+ .preview-tools .preview-select{min-height:44px}
+ .concept-hero h2{max-width:100%;line-height:1.27}
+}
