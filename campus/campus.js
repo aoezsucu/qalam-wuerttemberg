@@ -33,59 +33,77 @@ function dashboardHeading(title,action,target){
 function dashboardEmpty(title,description){
   return add(el('div','dashboard-empty'),el('strong','',title),el('p','muted',description));
 }
-function renderStudentDashboard(ordered){
-  const date=today();
-  const rows=ordered.filter(d=>d.published&&enrollments.some(e=>e.module===d.module)).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99:99').localeCompare(b.time||'99:99'));
-  const accessibleModules=modules.map((name,i)=>({name,i})).filter(m=>enrollments.some(e=>e.module===m.i));
-  const upcoming=rows.filter(d=>d.date>=date&&d.status!=='Entfallen'&&d.status!=='Verschoben');
-  const recordings=rows.filter(d=>d.date<=date&&d.status==='Bestätigt'&&safeZoom(d.recording)).reverse();
-  const hero=el('section','dashboard-welcome');
-  const welcome=el('div','dashboard-welcome-copy'),heading=el('h1','','Dein Campus. Dein Lernweg.');
-  heading.tabIndex=-1;
-  add(welcome,el('span','eyebrow','QALAM BILDUNGSAKADEMIE / LERNBEREICH'),heading,el('p','','Hier findest du deine freigeschalteten Module, den nächsten Unterricht und verfügbare Aufzeichnungen.'),add(el('div','dashboard-welcome-actions'),button('Unterrichtsarchiv',()=>dashboardNavigate('archive'),'primary'),button('Meine Module',()=>dashboardNavigate('modules'))));
-  const calendar=add(el('div','dashboard-date'),el('span','','HEUTE'),el('strong','',new Date(date+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'})),el('span','',new Date(date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',year:'numeric'})));
-  add(hero,welcome,calendar);root.append(hero);
-  const stats=el('div','dashboard-stats');
-  for(const [number,label,detail,target] of [[accessibleModules.length,'Meine Module','Freigeschaltete Module','modules'],[upcoming.length,'Kommende Termine','Ab heute, ohne abgesagte und verschobene Termine','upcoming'],[recordings.length,'Aufzeichnungen','Verfügbare Unterrichtsvideos','archive']]){
-    const card=button('',()=>dashboardNavigate(target),'dashboard-stat');
-    add(card,el('span','dashboard-stat-label',label),el('strong','',number),el('span','dashboard-stat-detail',detail));stats.append(card);
-  }
-  root.append(stats);
-  const mainGrid=el('div','dashboard-main-grid'),nextPanel=el('section','dashboard-panel'),modulePanel=el('section','dashboard-panel');
-  nextPanel.append(dashboardHeading('Nächster Unterricht','Alle Termine','upcoming'));
-  const next=upcoming[0];
-  if(next){
-    const focus=el('article','dashboard-next');
-    const day=new Date(next.date+'T12:00:00');
-    const dateTile=add(el('div','dashboard-date-tile'),el('span','',day.toLocaleDateString('de-DE',{month:'short'})),el('strong','',day.getDate()),el('span','',day.toLocaleDateString('de-DE',{weekday:'short'})));
-    const copy=add(el('div','dashboard-next-copy'),el('span','dashboard-kicker',next.module===0?'Vorbereitungskurs':'Modul '+next.module),el('h3','',next.title),el('p','muted',next.teacher||'Referent noch offen'),el('p','dashboard-next-time',next.time?next.time+' Uhr':'Uhrzeit noch offen'));
-    const status=el('span','lesson-state',next.status==='Bestätigt'?'Bestätigt':'Termin vorläufig');status.dataset.status=next.status;copy.append(status);
-    add(focus,dateTile,copy);nextPanel.append(focus);
-    const live=safeZoom(next.live);
-    const controls=el('div','dashboard-panel-actions');
-    if(next.status==='Bestätigt'&&live){const a=link('Live teilnehmen',live);a.className='recording-link';controls.append(a)}
-    controls.append(button('Unterrichtstermine ansehen',()=>dashboardNavigate('upcoming')));
-    nextPanel.append(controls);
-  }else nextPanel.append(dashboardEmpty('Noch kein kommender Termin','Neue Termine erscheinen hier, sobald sie veröffentlicht werden.'));
-  modulePanel.append(dashboardHeading('Meine Module','Modulübersicht','modules'));
-  if(!accessibleModules.length)modulePanel.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));
-  const moduleList=el('div','dashboard-module-list');
-  for(const m of accessibleModules){
-    const lessons=rows.filter(d=>d.module===m.i),videos=recordings.filter(d=>d.module===m.i);
-    const item=el('div','dashboard-module-row');
-    const mark=el('span','dashboard-module-number',String(m.i).padStart(2,'0'));
-    const name=m.name.includes(' – ')?m.name.split(' – ').slice(1).join(' – '):m.name;
-    const details=add(el('div','dashboard-module-copy'),el('strong','',name),el('span','muted',lessons.length+' Termine · '+videos.length+' Aufzeichnungen'));
-    add(item,mark,details);moduleList.append(item);
-  }
-  modulePanel.append(moduleList);add(mainGrid,nextPanel,modulePanel);root.append(mainGrid);
-  const recent=el('section','dashboard-recordings');recent.append(dashboardHeading('Neueste verfügbare Aufzeichnungen','Zum Unterrichtsarchiv','archive'));
-  if(recordings.length)recent.append(lessonList(recordings.slice(0,3)));
-  else recent.append(dashboardEmpty('Noch keine Aufzeichnungen verfügbar','Sobald die Verwaltung eine Aufzeichnung freigibt, erscheint sie hier.'));
-  root.append(recent);
-  root.append(add(el('section','dashboard-help'),add(el('div'),el('strong','','So funktioniert dein Campus'),el('p','muted','Öffne eine Aufzeichnung über Zoom. Falls ein Passwort angezeigt wird, kopiere es und füge es in Zoom ein.')),button('Zum Unterrichtsarchiv',()=>dashboardNavigate('archive'))));
-}
 
+/* The approved prototype's content structure, with real authorized data. */
+function conceptIntro(k,title,description){const intro=el('div','concept-intro');add(intro,el('div','eyebrow',k),el('h1','',title),el('p','muted',description));root.append(intro)}
+function conceptHead(title,label,target){const h=el('div','dashboard-heading');h.append(el('h2','',title));if(label)h.append(button(label,()=>campusNavigate(target),'dashboard-link'));return h}
+function conceptStats(values){const stats=el('div','stats concept-stats');for(const [n,t] of values)stats.append(add(el('div','stat'),el('span','',t),el('strong','',n)));return stats}
+function conceptUpcoming(rows){return rows.filter(d=>d.date>=today()&&!['Entfallen','Verschoben'].includes(d.status)).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99:99').localeCompare(b.time||'99:99'))}
+function conceptRecordings(rows){return rows.filter(d=>d.date<=today()&&d.status==='Bestätigt'&&safeZoom(d.recording)).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''))}
+function conceptNext(d,readOnly=false){
+ if(!d)return dashboardEmpty('Noch kein kommender Termin','Neue Termine erscheinen hier, sobald sie veröffentlicht werden.');
+ const day=new Date(d.date+'T12:00:00'),hero=el('section','concept-hero'),copy=el('div','concept-hero-copy');
+ add(copy,el('div','eyebrow','NÄCHSTER UNTERRICHT · '+(d.module===0?'VORBEREITUNGSKURS':'MODUL '+d.module)),el('h2','',d.title),el('p','',(d.teacher||'Referent noch offen')+' · '+day.toLocaleDateString('de-DE',{weekday:'long'})+', '+(d.time?d.time+' Uhr':'Uhrzeit noch offen')));
+ if(d.status!=='Bestätigt')copy.append(el('p','concept-hero-status','Termin vorläufig'));
+ const actions=el('div','actions');
+ if(displayView()!=='upcoming')actions.append(button('Zum nächsten Unterricht',()=>campusNavigate('upcoming')));
+ if(!readOnly&&d.status==='Bestätigt'&&safeZoom(d.live)){const a=link('Live teilnehmen',safeZoom(d.live));a.className='recording-link';actions.append(a)}
+ copy.append(actions);
+ const date=add(el('div','concept-hero-date'),el('span','',day.toLocaleDateString('de-DE',{month:'long'}).toUpperCase()),el('strong','',String(day.getDate()).padStart(2,'0')),el('span','',day.toLocaleDateString('de-DE',{weekday:'long'}).toUpperCase()));
+ return add(hero,copy,date)
+}
+function conceptModule(i,rows){
+ const panel=el('div','concept-module'),lessons=rows.filter(d=>d.module===i),past=lessons.filter(d=>d.date<today()&&!['Entfallen','Verschoben'].includes(d.status)).length,total=lessons.filter(d=>!['Entfallen','Verschoben'].includes(d.status)).length;
+ const title=modules[i].split(' – ').slice(1).join(' – ')||modules[i];
+ add(panel,add(el('div','dashboard-module-row'),el('span','dashboard-module-number',String(i).padStart(2,'0')),add(el('div','dashboard-module-copy'),el('span','eyebrow','GRUNDLAGENKURS'),el('strong','',title),el('span','muted',(i===0?'Vorbereitungskurs':'Modul '+i)+' · Freigeschaltet'))));
+ const progress=el('progress','concept-progress');progress.max=Math.max(total,1);progress.value=past;progress.setAttribute('aria-label','Vergangene Termine');
+ panel.append(progress,el('p','muted',past+' von '+total+' Terminen vergangen · Terminstand, kein Lernfortschritt'));return panel
+}
+function conceptRecordingRows(rows,readOnly=false){
+ if(!rows.length)return dashboardEmpty('Noch keine Aufzeichnungen verfügbar','Sobald die Verwaltung eine Aufzeichnung freigibt, erscheint sie hier.');
+ return readOnly?previewLessonRows(rows,'archive'):campusRecordingList(rows)
+}
+function renderStudentDashboard(ordered,ids=enrollments.map(e=>e.module),readOnly=false){
+ const accessible=[...new Set(ids)].filter(i=>Number.isInteger(i)&&i>=0&&i<modules.length).sort((a,b)=>a-b);
+ const rows=ordered.filter(d=>d.published&&accessible.includes(d.module)),upcoming=conceptUpcoming(rows),recordings=conceptRecordings(rows);
+ conceptIntro('MEIN LERNBEREICH','Willkommen im Campus.','Dein persönlicher Lernbereich. Wissen vertiefen, gemeinsam wachsen.');
+ root.append(conceptNext(upcoming[0],readOnly));
+ const grid=el('div','concept-grid'),program=el('section','dashboard-panel'),semester=el('section','dashboard-panel');
+ program.append(conceptHead('Mein Lernprogramm','Alle Module','modules'));
+ for(const i of accessible)program.append(conceptModule(i,rows));
+ if(!accessible.length)program.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));
+ semester.append(el('h2','','Dein Semester im Überblick'));
+ for(const [label,n] of [['Freigeschaltete Module',accessible.length],['Kommende Termine',upcoming.length],['Verfügbare Aufzeichnungen',recordings.length]])semester.append(add(el('div','concept-mini'),el('span','',label),el('strong','',n)));
+ add(grid,program,semester);root.append(grid,conceptHead('Bibliothek · Neueste Aufzeichnungen','Zum Archiv','archive'),conceptRecordingRows(recordings.slice(0,3),readOnly));
+}
+function conceptStudentPage(page,rows,ids,readOnly=false){
+ if(page==='overview'){renderStudentDashboard(rows,ids,readOnly);return}
+ const permitted=rows.filter(d=>d.published&&ids.includes(d.module));
+ if(page==='modules'){conceptIntro('LERNBEREICH','Meine Module','Deine freigeschalteten Lernangebote.');const panel=el('section','dashboard-panel');for(const i of ids)if(modules[i])panel.append(conceptModule(i,permitted));if(!ids.length)panel.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));root.append(panel);return}
+ if(page==='upcoming'){conceptIntro('LERNBEREICH','Nächster Unterricht','Deine kommenden Termine.');const upcoming=conceptUpcoming(permitted);root.append(conceptNext(upcoming[0],readOnly));if(upcoming.length>1)root.append(conceptHead('Weitere Termine'),readOnly?previewLessonRows(upcoming.slice(1),'upcoming'):campusRecordingList(upcoming.slice(1)));return}
+ conceptIntro('LERNBEREICH','Unterrichtsarchiv','Aufzeichnungen nach Thema und Fach finden.');
+ conceptFilters(conceptRecordings(permitted),matches=>conceptRecordingRows(matches,readOnly));
+}
+function conceptSubject(d){return /Sîra|Mekka|Offenbarung/i.test(d.title)?'Sîra':/Nafs|Spiritualität/i.test(d.title)?'Spiritualität':'Ilm al-Hâl'}
+function conceptFilters(rows,renderer,extra){
+ const bar=el('div','toolbar concept-filters'),search=el('input'),subject=el('select');search.placeholder='Thema oder Referent suchen';search.setAttribute('aria-label','Unterricht suchen');subject.setAttribute('aria-label','Fach');subject.add(new Option('Alle Fächer',''));for(const name of [...new Set(rows.map(conceptSubject))].sort())subject.add(new Option(name,name));bar.append(search,subject);if(extra)bar.append(extra);const results=el('div');root.append(bar,results);const show=()=>{const q=search.value.trim().toLocaleLowerCase('de-DE');const filtered=rows.filter(d=>[d.title,d.teacher||'',d.date].some(v=>v.toLocaleLowerCase('de-DE').includes(q))&&(!subject.value||conceptSubject(d)===subject.value));results.replaceChildren(renderer(filtered))};search.oninput=show;subject.onchange=show;show()
+}
+function conceptTeacherFiles(rows,readOnly=false){
+ const panel=el('section','dashboard-panel concept-files');panel.append(el('h2','','Lehrmaterialien'));
+ const items=files.filter(f=>rows.some(d=>d.id===f.lesson_id));if(!items.length)panel.append(el('p','muted','Noch keine Lehrmaterialien hinterlegt.'));
+ for(const f of items){const d=rows.find(d=>d.id===f.lesson_id),desc=add(el('div','file-description'),el('span','file-format',(f.filename||'Datei').split('.').pop().toUpperCase()),add(el('div'),el('strong','',f.title),el('p','muted',d.title)));const row=add(el('div','file-row'),desc);if(!readOnly)row.append(button('Herunterladen',()=>downloadMaterial(f)));else row.append(el('span','muted','Vorschau'));panel.append(row)}return panel
+}
+function conceptTeacherReports(rows,readOnly=false){
+ const panel=el('section','dashboard-panel');for(const d of rows.filter(d=>d.date<=today()&&!['Entfallen','Verschoben'].includes(d.status))){const report=reports[d.id],left=add(el('div'),el('strong','',d.title),el('p','muted',d.date+(report?' · '+report.count+' Teilnehmende':''))),right=el('div','actions');right.append(el('span','lesson-state',report?'Erfasst':'Offen'));if(!readOnly)right.append(button(report?'Bericht bearbeiten':'Bericht erfassen',()=>editReport(d),'primary'));panel.append(add(el('div','concept-mini'),left,right))}
+ if(!panel.childElementCount)panel.append(el('p','muted','Noch keine fälligen Unterrichtsberichte.'));return panel
+}
+function conceptTeacherPage(page,rows,readOnly=false){
+ const upcoming=conceptUpcoming(rows),next=upcoming[0],past=rows.filter(d=>d.date<=today()&&!['Entfallen','Verschoben'].includes(d.status)),materialCount=files.filter(f=>rows.some(d=>d.id===f.lesson_id)).length;
+ if(page==='teacher'){conceptIntro('DOZENTENBEREICH','Ihr Arbeitsbereich','Unterricht vorbereiten, Materialien abrufen und Berichte erfassen.');root.append(conceptStats([[next?1:0,'Nächster Termin'],[materialCount,'Lehrmaterialien'],[past.filter(d=>!reports[d.id]).length,'Offene Berichte']]));const work=el('div','concept-grid'),nextPanel=el('section','dashboard-panel');nextPanel.append(el('div','eyebrow','NÄCHSTER ZUGEWIESENER UNTERRICHT'));if(next){add(nextPanel,el('h3','',next.title),el('p','muted',next.date+' · '+(next.time?next.time+' Uhr':'Zeit offen')+' · Modul '+next.module),button('Meine Termine',()=>campusNavigate('upcoming'),'primary'))}else nextPanel.append(el('p','muted','Noch kein kommender Termin zugewiesen.'));add(work,nextPanel,conceptTeacherFiles(rows,readOnly));root.append(work,conceptHead('Unterrichtsberichte','Alle Berichte','reports'),conceptTeacherReports(rows,readOnly));return}
+ if(page==='materials'){conceptIntro('DOZENTENBEREICH','Lehrmaterialien','Dateien zu den zugewiesenen Unterrichtsterminen.');root.append(conceptTeacherFiles(rows,readOnly));return}
+ if(page==='reports'){conceptIntro('DOZENTENBEREICH','Unterrichtsberichte','Unterrichtsberichte dokumentieren und einsehen.');root.append(conceptTeacherReports(rows,readOnly));return}
+ conceptIntro('DOZENTENBEREICH','Meine Termine','Termine kompakt und übersichtlich verwalten.');conceptFilters([...rows].sort((a,b)=>a.date.localeCompare(b.date)),matches=>readOnly?previewLessonRows(matches,'teacher'):compactLessonList(matches))
+}
 
 /* Concept 03: navigation and compact lesson library. All actions reuse existing authenticated handlers. */
 const campusNavIcons={overview:'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',upcoming:'M4 5h16v16H4z M7 3v4 M17 3v4 M4 10h16',archive:'M4 5h16v15H4z M8 5v15 M12 10h5 M12 14h5',modules:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',teacher:'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',admin:'M4 5h16v16H4z M7 3v4 M17 3v4 M4 10h16',materials:'M3 5h7l2 3h9v12H3z',users:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',reports:'M8 4H5v17h14V4h-3 M8 3h8v4H8z M8 11h8 M8 15h8'};
@@ -98,7 +116,9 @@ function displayRole(){return previewAllowed()?previewRole:role}
 function displayView(){return previewAllowed()?previewView:view}
 function updateCampusNav(){
  const current=displayRole(),active=displayView();
- document.querySelectorAll('aside nav button').forEach(b=>{b.hidden=!current||!allowed[current].includes(b.dataset.view);b.classList.toggle('active',b.dataset.view===active);if(b.dataset.view===active&&!b.hidden)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const labels={student:{modules:'Meine Module'},teacher:{teacher:'Arbeitsbereich',upcoming:'Meine Termine'},admin:{overview:'Übersicht'}};
+ const defaults={overview:'Übersicht',upcoming:'Nächster Unterricht',archive:'Unterrichtsarchiv',modules:'Meine Module',teacher:'Dozentenbereich',admin:'Unterricht verwalten',materials:'Lehrmaterialien',users:'Benutzerverwaltung',reports:'Unterrichtsberichte'};
+ document.querySelectorAll('aside nav button').forEach(b=>{const label=labels[current]?.[b.dataset.view]||defaults[b.dataset.view];if(label)b.replaceChildren(campusIcon(b.dataset.view),document.createTextNode(label));b.hidden=!current||!allowed[current].includes(b.dataset.view);b.classList.toggle('active',b.dataset.view===active);if(b.dataset.view===active&&!b.hidden)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  document.querySelectorAll('aside nav .navlabel').forEach(p=>{let b=p.nextElementSibling,visible=false;while(b&&b.tagName==='BUTTON'){if(!b.hidden)visible=true;b=b.nextElementSibling}p.hidden=!visible});
  $('aside > .navlabel').hidden=!current||!allowed[current].some(v=>['overview','upcoming','archive','modules'].includes(v));
  campusMobileNav();
@@ -116,6 +136,7 @@ function previewLessonRows(rows,kind){
  for(const d of rows){const row=el('article','campus-recording'),icon=add(el('div','recording-symbol'),campusIcon(kind==='archive'?'archive':'upcoming')),info=add(el('div','recording-info'),el('h3','',d.title),el('p','muted',new Date(d.date+'T12:00:00').toLocaleDateString('de-DE')+' · '+(d.time?d.time+' Uhr':'Zeit offen')+' · '+(d.teacher||'')+' · Modul '+d.module)),side=el('div','lesson-side');side.append(el('span','lesson-state',d.status==='Bestätigt'&&safeZoom(d.recording)?'Aufzeichnung verfügbar':d.status));if(kind==='teacher'){side.append(el('span','muted',files.filter(f=>f.lesson_id===d.id).length+' Materialien · '+(reports[d.id]?'Bericht vorhanden':'Bericht offen')))}add(row,icon,info,side);list.append(row)}
  return rows.length?list:dashboardEmpty('Keine Einträge vorhanden','Für diese Auswahl sind noch keine passenden Termine hinterlegt.');
 }
+
 function renderRolePreview(){
  if(!previewAllowed())return;
  const isStudent=previewRole==='student',mode=isStudent?'Teilnehmer':'Dozent';
@@ -124,21 +145,14 @@ function renderRolePreview(){
  if(isStudent){modules.forEach((name,i)=>select.add(new Option(name,String(i))));select.value=String(previewModule);select.onchange=()=>{previewModule=Number(select.value);render()}}
  else{select.add(new Option('Dozent auswählen',''));profiles.filter(p=>p.role==='teacher'&&p.status==='approved').forEach(p=>select.add(new Option(p.full_name||p.email,p.id)));select.value=previewTeacher;select.onchange=()=>{previewTeacher=select.value;render()}}
  filter.append(select);root.append(filter);
- const rows=data.filter(d=>isStudent?d.published&&d.module===previewModule:!!previewTeacher&&d.teacher_id===previewTeacher).sort((a,b)=>a.date.localeCompare(b.date)),future=rows.filter(d=>d.date>=today()&&!['Entfallen','Verschoben'].includes(d.status)),past=rows.filter(d=>d.date<today()).reverse(),recordings=past.filter(d=>d.status==='Bestätigt'&&safeZoom(d.recording));
- if(previewView==='overview'||previewView==='teacher'){
- root.append(el('span','eyebrow',isStudent?'MEIN LERNBEREICH':'MEIN DOZENTENBEREICH'),el('h1','',isStudent?'Willkommen im Campus.':'Dozentenbereich'),el('p','muted',isStudent?'Dein Unterricht und deine Aufzeichnungen an einem Ort.':'Unterricht, Lehrmaterialien und Berichte.'));
- const stats=el('div','stats');for(const [n,t] of (isStudent?[[1,'Meine Module'],[future.length,'Kommende Termine'],[recordings.length,'Aufzeichnungen']]:[[rows.length,'Unterrichtstermine'],[rows.filter(d=>reports[d.id]).length,'Berichte'],[files.filter(f=>rows.some(d=>d.id===f.lesson_id)).length,'Materialien']]))stats.append(add(el('div','stat'),el('strong','',n),el('span','',t)));root.append(stats);
- const panel=el('section','dashboard-panel');panel.append(el('h2','','Nächster Unterricht'));panel.append(previewLessonRows(future.slice(0,1),'upcoming'));root.append(panel);
- root.append(el('h2','',isStudent?'Neueste Aufzeichnungen':'Meine Unterrichtstermine'),previewLessonRows(isStudent?recordings.slice(0,3):rows,isStudent?'archive':'teacher'));return
- }
- if(previewView==='modules'){root.append(el('h1','','Modulübersicht'));const list=el('div','modules');const ids=isStudent?[previewModule]:[...new Set(rows.map(d=>d.module))];for(const i of ids)list.append(add(el('article','module'),el('span','tag','Vorschau'),el('h3','',modules[i])));root.append(list);return}
- root.append(el('h1','',previewView==='archive'?'Unterrichtsarchiv':'Nächster Unterricht'),previewLessonRows(previewView==='archive'?past:future,previewView));
+ if(isStudent)conceptStudentPage(previewView,data,[previewModule],true);
+ else conceptTeacherPage(previewView,data.filter(d=>!!previewTeacher&&d.teacher_id===previewTeacher),true);
 }
 
 function campusNavigate(next){if(!role)return;if(previewAllowed()){if(!allowed[previewRole].includes(next))return;previewView=next}else{if(!allowed[role].includes(next))return;view=next}render();window.scrollTo(0,0)}
 function campusMobileNav(){
  const nav=$('#mobile-nav');if(!nav)return;nav.replaceChildren();nav.hidden=!role;if(!role)return;
- const current=displayRole(),active=displayView();const items=current==='student'?[['overview','Start'],['upcoming','Termine'],['archive','Archiv'],['modules','Module']]:current==='teacher'?[['teacher','Start'],['upcoming','Termine'],['archive','Archiv'],['modules','Module']]:[['overview','Start'],['admin','Unterricht'],['users','Nutzer'],['materials','Material'],['reports','Berichte']];
+ const current=displayRole(),active=displayView();const items=current==='student'?[['overview','Start'],['upcoming','Termine'],['archive','Archiv'],['modules','Module']]:current==='teacher'?[['teacher','Start'],['upcoming','Termine'],['materials','Material'],['reports','Berichte']]:[['overview','Start'],['admin','Unterricht'],['users','Nutzer'],['materials','Material'],['reports','Berichte']];
  for(const [key,label] of items){const b=button('',()=>campusNavigate(key));b.setAttribute('aria-label',label);b.classList.toggle('active',active===key);if(active===key)b.setAttribute('aria-current','page');add(b,campusIcon(key),el('span','',label));nav.append(b)}
 }
 function compactLessonList(rows){
@@ -152,12 +166,12 @@ function compactLessonList(rows){
 }
 function campusRecordingList(rows){const list=el('div','campus-recordings');for(const d of rows){const original=lesson(d),row=el('article','campus-recording'),icon=add(el('div','recording-symbol'),campusIcon('archive')),info=add(el('div','recording-info'),el('h3','',d.title),el('p','muted',new Date(d.date+'T12:00:00').toLocaleDateString('de-DE')+' · '+(d.teacher||'')+' · Modul '+d.module)),side=original.querySelector('.lesson-side');add(row,icon,info,side);list.append(row)}return list}
 
-function render(){root.replaceChildren();if(!role)return;updateCampusNav();const mode=$('#campus-mode');if(mode)mode.value=previewAllowed()?previewRole:'admin';if(previewAllowed()){renderRolePreview();return}if(!allowed[role].includes(view))return;if(view==='teacher'){renderTeacher();return}if(view==='materials'){renderMaterials();return}if(view==='users'){renderUsers();return}if(view==='reports'){renderReports();return}let ordered=[...data].sort((a,b)=>a.date.localeCompare(b.date)),past=ordered.filter(x=>x.date<today()).reverse(),future=ordered.filter(x=>x.date>=today());if(view==='overview'&&role==='student'){renderStudentDashboard(ordered);return}
+function render(){root.replaceChildren();if(!role)return;updateCampusNav();const breadcrumb=$('main header > span');if(breadcrumb){const selected=document.querySelector('aside nav button.active');breadcrumb.textContent='Campus / '+(selected?.textContent.trim()||'Übersicht')}const mode=$('#campus-mode');if(mode)mode.value=previewAllowed()?previewRole:'admin';if(previewAllowed()){renderRolePreview();return}if(!allowed[role].includes(view))return;if(role==='student'){conceptStudentPage(view,data,enrollments.map(e=>e.module));return}if(role==='teacher'){conceptTeacherPage(view,data);return}if(view==='teacher'){renderTeacher();return}if(view==='materials'){renderMaterials();return}if(view==='users'){renderUsers();return}if(view==='reports'){renderReports();return}let ordered=[...data].sort((a,b)=>a.date.localeCompare(b.date)),past=ordered.filter(x=>x.date<today()).reverse(),future=ordered.filter(x=>x.date>=today());if(view==='overview'&&role==='student'){renderStudentDashboard(ordered);return}
 if(view==='overview'&&admin){root.append(el('span','eyebrow','ADMINISTRATION'),el('h1','','Akademieverwaltung'),el('p','muted','Unterricht, Teilnehmer und Dozenten zentral organisieren.'));const stats=el('div','stats');[[data.length,'Unterrichtstermine'],[profiles.filter(p=>p.status==='pending').length,'Offene Freigaben'],[Object.keys(reports).length,'Unterrichtsberichte']].forEach(([n,t])=>stats.append(add(el('div','stat'),el('strong','',n),el('span','',t))));root.append(stats);const tasks=el('section','dashboard-panel');tasks.append(el('h2','','Nächste Aufgaben'));for(const [label,n,target] of [['Konten zur Freigabe prüfen',profiles.filter(p=>p.status==='pending').length,'users'],['Vergangene Termine ohne Aufzeichnung',past.filter(d=>d.status==='Bestätigt'&&!safeZoom(d.recording)).length,'admin'],['Unterricht ohne Lehrmaterial',data.filter(d=>!files.some(f=>f.lesson_id===d.id)).length,'materials']])tasks.append(add(el('div','campus-task'),el('span','',label),button(n+' offen',()=>campusNavigate(target))));root.append(tasks);const heading=el('div','dashboard-heading');add(heading,el('h2','','Unterrichtstermine'),button('Unterricht verwalten',()=>campusNavigate('admin'),'primary'));root.append(heading);if(data.length)root.append(compactLessonList(ordered));else root.append(el('p','muted','Noch keine Unterrichtstermine.'));return}if(view==='overview'){const hero=el('div','hero');add(hero,el('span','eyebrow','QALAM WÜRTTEMBERG · GRUNDLAGENKURS'),el('h1','','Willkommen im Campus.'),el('p','','Dein Unterricht, deine Termine und deine Aufzeichnungen an einem Ort. Lesen, Lernen, Leben.'));root.append(hero);const stats=el('div','stats');[[data.length,'Unterrichtstermine'],[past.length,'Vergangene Termine'],[data.filter(x=>x.status==='Bestätigt'&&safeZoom(x.recording)).length,'Aufzeichnungen']].forEach(([n,t])=>stats.append(add(el('div','stat'),el('strong','',n),el('span','',t))));root.append(stats);section('Nächster Unterricht',future.slice(0,1));section('Zuletzt im Archiv',past.slice(0,3));return}
 if(view==='modules'){root.append(el('h1','','Modulübersicht'));const list=el('div','modules');modules.forEach((m,i)=>{if(role==='student'&&!enrollments.some(e=>e.module===i))return;list.append(add(el('article','module'),el('span','tag',i===2?'Modulplan hinterlegt':'Lehrplan'),el('h3','',m)))});root.append(list);return}
-let rows=view==='archive'?past:view==='upcoming'?future:ordered;root.append(el('h1','',view==='archive'?'Unterrichtsarchiv':view==='upcoming'?'Nächster Unterricht':'Unterricht verwalten'));const bar=el('div','toolbar'),search=el('input');search.placeholder='Thema, Referent oder Datum suchen';search.setAttribute('aria-label','Unterricht suchen');bar.append(search);if(admin)bar.append(button('+ Unterricht hinzufügen',()=>edit(), 'primary'));root.append(bar);const results=el('div');root.append(results);function show(){results.replaceChildren();let q=search.value.toLocaleLowerCase('de-DE');let matches=rows.filter(d=>[d.title,d.teacher,d.date].some(v=>v.toLocaleLowerCase('de-DE').includes(q)));if(!matches.length)results.append(el('p','muted','Keine passenden Termine.'));if(matches.length)results.append(lessonList(matches))}search.addEventListener('input',show);show()}
+let rows=view==='archive'?past:view==='upcoming'?future:ordered;root.append(el('h1','',view==='archive'?'Unterrichtsarchiv':view==='upcoming'?'Nächster Unterricht':'Unterricht verwalten'));if(view==='admin'){conceptFilters(rows,matches=>matches.length?compactLessonList(matches):dashboardEmpty('Keine passenden Termine','Passe die Suche oder den Filter an.'),button('+ Unterricht hinzufügen',()=>edit(),'primary'));return}const bar=el('div','toolbar'),search=el('input');search.placeholder='Thema, Referent oder Datum suchen';search.setAttribute('aria-label','Unterricht suchen');bar.append(search);if(admin)bar.append(button('+ Unterricht hinzufügen',()=>edit(), 'primary'));root.append(bar);const results=el('div');root.append(results);function show(){results.replaceChildren();let q=search.value.toLocaleLowerCase('de-DE');let matches=rows.filter(d=>[d.title,d.teacher,d.date].some(v=>v.toLocaleLowerCase('de-DE').includes(q)));if(!matches.length)results.append(el('p','muted','Keine passenden Termine.'));if(matches.length)results.append(lessonList(matches))}search.addEventListener('input',show);show()}
 
-const allowed={student:['overview','upcoming','archive','modules'],teacher:['teacher','upcoming','archive','modules'],admin:['admin','materials','users','reports','overview','upcoming','archive','modules']};
+const allowed={student:['overview','upcoming','archive','modules'],teacher:['teacher','upcoming','materials','reports'],admin:['admin','materials','users','reports','overview','upcoming','archive','modules']};
 const reportDialog=$('#report-editor'),reportForm=$('#report-form'),materialDialog=$('#material-editor'),materialForm=$('#material-form'),authDialog=$('#auth-editor'),authForm=$('#auth-form');
 function showAccount(next){previewRole=null;previewView=null;previewTeacher='';role=next;admin=role==='admin';if($('#mode-control'))$('#mode-control').hidden=!admin;document.body.classList.toggle('signed-out',!role);$('#login').hidden=!!role;$('aside').hidden=!role;$('main').hidden=!role;document.querySelectorAll('aside nav button').forEach(b=>b.hidden=!role||!allowed[role].includes(b.dataset.view));document.querySelectorAll('nav .navlabel').forEach(p=>{const b=p.nextElementSibling;p.hidden=!b||b.hidden});$('aside > .navlabel').hidden=!role||!allowed[role].includes('overview');if(!role){campusMobileNav();root.replaceChildren();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#login-form').reset();return}$('#account-role').textContent={student:'Teilnehmer',teacher:'Dozent',admin:'Verwaltung'}[role];view=role==='admin'?'overview':allowed[role][0];render()}
 function clearData(){data=[];profiles=[];reports={};files=[];enrollments=[];userId=null;showAccount(null)}
