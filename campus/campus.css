@@ -281,3 +281,26 @@ button:hover{background:#e8f4f5;border-color:#a9c8ce}.primary,.recording-link{ba
  .mobile-nav button:focus-visible{outline-offset:-2px}
 }
 @media(max-width:360px){main{padding-inline:13px}.stats,.dashboard-stats{grid-template-columns:1fr}.mobile-nav button{font-size:9px}}
+
+
+/* Digital Academy — restored left-hand desktop navigation, mobile unchanged */
+.mode-control{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;color:#60717a}.account .mode-control span{background:none;color:#60717a;padding:0;border:0;border-radius:0;font-weight:600}.mode-control select{width:auto;max-width:155px;min-height:36px;font-size:12px;padding:7px 10px}
+.preview-banner{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid #c9dfe2;background:#e8f4f5;padding:15px 18px;border-radius:12px;margin:0 0 16px;color:#125b6c}.preview-banner p{font-size:12px;margin:4px 0 0}.preview-banner button{flex:none}
+@media(min-width:761px){
+ body:not(.signed-out){display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start}
+ aside{position:sticky;top:0;height:100dvh;overflow-y:auto;overflow-x:hidden;padding:28px 17px 20px;gap:0;border-right:1px solid var(--line);border-bottom:0;box-shadow:none;background:#fff}
+ aside .brand{padding:0 8px 26px;border-bottom:1px solid var(--line);gap:10px;font-size:27px}
+ aside .brand img{width:43px;height:43px}aside .brand small{font-size:8px;letter-spacing:1px}
+ aside .navlabel:not([hidden]){display:block!important;font-size:10px;letter-spacing:1.2px;font-weight:750;color:#788b92;margin:26px 10px 8px}
+ aside nav{display:flex;flex-direction:column;gap:4px;overflow:visible;margin:0;padding:0}
+ aside nav button{width:100%;border:0;border-radius:8px;padding:11px 12px;min-height:43px;text-align:left;white-space:normal;line-height:1.4;font-size:13px;font-weight:600;gap:11px;box-shadow:none}
+ aside nav button.active{background:#e4f2f3;color:#125b6c;border:0;box-shadow:inset 3px 0 #167789;font-weight:750}
+ aside nav button:hover{background:#f0f7f8}aside nav button.active:hover{background:#e4f2f3}
+ aside footer{display:block!important;margin-top:auto;padding:20px 10px 0;border-top:1px solid var(--line);font-size:11px;color:#60717a}
+ main{width:100%;max-width:1440px;padding:12px clamp(22px,3vw,48px) 60px;margin:0 auto}
+ main header{border-bottom:1px solid var(--line);margin-bottom:20px;gap:12px;flex-wrap:wrap}
+ .campus-table td,.campus-table th{padding:12px}
+ .campus-table .actions button{min-height:34px}
+}
+@media(min-width:761px) and (max-width:1050px){body:not(.signed-out){grid-template-columns:210px minmax(0,1fr)}aside{padding-inline:12px}aside .brand{padding-inline:2px;gap:7px;font-size:24px}main{padding-inline:20px}}
+@media(max-width:760px){.account{flex-wrap:wrap}.mode-control select{font-size:12px;max-width:140px}.mode-control span{display:none}.preview-banner{flex-wrap:wrap;padding:13px}.preview-banner button{width:100%}}
