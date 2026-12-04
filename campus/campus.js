@@ -242,7 +242,7 @@ function compactLessonList(rows){
 }
 function campusRecordingList(rows){const list=el('div','campus-recordings');for(const d of rows){const original=lesson(d),row=el('article','campus-recording'),icon=add(el('div','recording-symbol'),campusIcon('archive')),info=add(el('div','recording-info'),el('h3','',d.title),el('p','muted',formatCampusDate(d.date)+' · '+(d.teacher||'')+' · Modul '+d.module)),side=original.querySelector('.lesson-side');add(row,icon,info,side);list.append(row)}return list}
 
-function render(){root.replaceChildren();if(!role)return;updateCampusNav();const breadcrumb=$('main header > span');if(breadcrumb){const selected=document.querySelector('aside nav button.active');breadcrumb.textContent='Campus / '+(selected?.textContent.trim()||'Übersicht')}const mode=$('#campus-mode');if(mode){
+function render(){root.replaceChildren();if(!role)return;$('#campus-messages').hidden=previewAllowed();$('#campus-profile').hidden=previewAllowed();updateCampusNav();const breadcrumb=$('main header > span');if(breadcrumb){const selected=document.querySelector('aside nav button.active');breadcrumb.textContent='Campus / '+(selected?.textContent.trim()||'Übersicht')}const mode=$('#campus-mode');if(mode){
  mode.value=previewAllowed()?previewRole:'admin';
  const accountRole=$('#account-role');
  accountRole.hidden=admin&&mode.selectedOptions[0]?.textContent.trim()===accountRole.textContent;
@@ -253,6 +253,65 @@ let rows=view==='archive'?past:view==='upcoming'?future:ordered;conceptIntro(nul
 
 const allowed={student:['overview','upcoming','archive','modules'],teacher:['teacher','upcoming','materials','reports'],admin:['admin','materials','users','reports','overview','upcoming','archive','modules']};
 const reportDialog=$('#report-editor'),reportForm=$('#report-form'),materialDialog=$('#material-editor'),materialForm=$('#material-form'),authDialog=$('#auth-editor'),authForm=$('#auth-form');
+/* Campus messages and account tools: only authorized server rows, no local persistence. */
+async function openMessages(){
+ if(!role||previewAllowed())return;
+ const token=epoch,uid=userId;
+ const dialog=el('dialog'),panel=el('div');dialog.append(panel);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ const status=el('p','muted');status.setAttribute('role','status');
+ const items=el('div','teacher-grid');
+ add(panel,el('h2','','Mitteilungen'),status,items,button('Schließen',()=>dialog.close()));
+ const valid=()=>token===epoch&&uid===userId&&dialog.open&&!previewAllowed();
+ async function load(){
+  status.textContent='Mitteilungen werden geladen …';
+  try{
+   const messages=check(await client.from('campus_messages').select('*').order('created_at',{ascending:false}));
+   const reads=admin?[]:check(await client.from('campus_message_reads').select('message_id').eq('user_id',uid));
+   if(!valid())return;items.replaceChildren();status.textContent=messages.length?'':'Noch keine Mitteilungen vorhanden.';
+   const readIds=new Set(reads.map(r=>r.message_id));
+   for(const m of messages){
+    const card=el('article','teacher-card');add(card,el('h3','',m.title),el('p','muted',new Date(m.created_at).toLocaleDateString('de-DE',{timeZone:'Europe/Berlin'})),el('p','',m.body));
+    if(admin){card.append(el('p','muted',(m.published?'Veröffentlicht':'Entwurf')+' · '+({all:'Alle',student:'Teilnehmer',teacher:'Dozenten',module:'Modul '+m.module}[m.audience])),button('Bearbeiten',()=>editMessage(m,load)),button(m.published?'Zurückziehen':'Veröffentlichen',async()=>{if(!valid())return;try{check(await client.from('campus_messages').update({published:!m.published}).eq('id',m.id).select('id').single());await load()}catch(e){notify(e)}}))}
+    else if(readIds.has(m.id))card.append(el('p','muted','Gelesen'));
+    else card.append(button('Als gelesen markieren',async()=>{if(!valid())return;try{check(await client.from('campus_message_reads').insert({message_id:m.id,user_id:uid}));await load()}catch(e){notify(e)}}));
+    items.append(card)
+   }
+  }catch(e){if(valid()){console.error(e);status.textContent='Mitteilungen derzeit nicht verfügbar.'}}
+ }
+ if(admin)panel.insertBefore(button('+ Mitteilung erstellen',()=>editMessage(null,load),'primary'),items);
+ dialog.showModal();await load()
+}
+function editMessage(m,reload){
+ if(!admin||previewAllowed())return;const token=epoch,uid=userId;
+ const dialog=el('dialog'),f=el('form');dialog.append(f);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ const title=el('input');title.required=true;title.maxLength=160;title.value=m?.title||'';
+ const body=el('textarea');body.required=true;body.maxLength=5000;body.rows=5;body.value=m?.body||'';
+ const audience=el('select');for(const [v,t] of [['all','Alle'],['student','Teilnehmer'],['teacher','Dozenten'],['module','Modul']])audience.add(new Option(t,v));audience.value=m?.audience||'all';
+ const moduleSelect=el('select');modules.forEach((v,i)=>moduleSelect.add(new Option(v,String(i))));moduleSelect.value=String(m?.module??2);
+ const moduleLabel=add(el('label','','Modul'),moduleSelect);moduleLabel.hidden=audience.value!=='module';audience.onchange=()=>moduleLabel.hidden=audience.value!=='module';
+ const save=el('button','primary','Speichern');save.type='submit';const msg=el('p','muted');msg.setAttribute('role','status');
+ add(f,el('h2','',m?'Mitteilung bearbeiten':'Mitteilung erstellen'),add(el('label','','Titel'),title),add(el('label','','Mitteilung'),body),add(el('label','','Empfänger'),audience),moduleLabel,el('p','muted','Neue Mitteilungen werden zunächst als Entwurf gespeichert.'),msg,add(el('div','pair'),button('Abbrechen',()=>dialog.close()),save));
+ f.addEventListener('submit',async e=>{e.preventDefault();if(token!==epoch||uid!==userId||!admin||previewAllowed()||save.disabled)return;save.disabled=true;const payload={title:title.value.trim(),body:body.value.trim(),audience:audience.value,module:audience.value==='module'?Number(moduleSelect.value):null,published:false};try{check(await(m?client.from('campus_messages').update(payload).eq('id',m.id).select('id').single():client.from('campus_messages').insert(payload).select('id').single()));dialog.close();await reload()}catch(err){console.error(err);msg.textContent='Speichern fehlgeschlagen.';save.disabled=false}});
+ dialog.showModal()
+}
+async function openProfile(){
+ if(!role||previewAllowed())return;const token=epoch,uid=userId;
+ try{
+ const p=check(await client.from('campus_profiles').select('full_name,email,role,status').eq('id',uid).single());
+ if(token!==epoch||uid!==userId||previewAllowed())return;
+ const dialog=el('dialog'),f=el('form');dialog.append(f);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ const name=el('input');name.required=true;name.maxLength=200;name.value=p.full_name;
+ const msg=el('p','muted');msg.setAttribute('role','status');const save=el('button','primary','Name speichern');save.type='submit';
+ add(f,el('h2','','Mein Profil'),add(el('label','','Name'),name),el('p','',p.email),el('p','muted',{student:'Teilnehmer',teacher:'Dozent',admin:'Verwaltung'}[p.role]),msg,save,button('Passwort ändern',async()=>{if(token!==epoch||uid!==userId||previewAllowed())return;try{check(await client.auth.resetPasswordForEmail(p.email,{redirectTo:redirect}));msg.textContent='Ein Link zum Ändern des Passworts wurde angefordert.'}catch(e){console.error(e);msg.textContent='Passwort-Link konnte nicht angefordert werden.'}}),button('Schließen',()=>dialog.close()));
+ f.addEventListener('submit',async e=>{e.preventDefault();if(token!==epoch||uid!==userId||previewAllowed()||save.disabled)return;save.disabled=true;try{check(await client.rpc('campus_change_own_name',{new_name:name.value.trim()}));msg.textContent='Name gespeichert.'}catch(e){console.error(e);msg.textContent='Name konnte nicht gespeichert werden.'}finally{save.disabled=false}});
+ dialog.showModal()
+ }catch(e){if(token===epoch)notify(e)}
+}
+function openCampusApp(){
+ const d=el('dialog'),p=el('div');d.append(p);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ add(p,el('h2','','Campus App'),el('p','','Android: Browser-Menü öffnen und „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.'),el('p','','iPhone: In Safari auf Teilen und anschließend „Zum Home-Bildschirm“ tippen.'),el('p','muted','Campus benötigt Internetzugang. Private Unterrichtsdaten werden nicht für Offline-Nutzung gespeichert.'),button('Schließen',()=>d.close()));d.showModal()
+}
 function showAccount(next){previewRole=null;previewView=null;previewTeacher='';previewDrafts=false;role=next;admin=role==='admin';if($('#mode-control'))$('#mode-control').hidden=!admin;$('.notice').hidden=!admin;document.body.classList.toggle('signed-out',!role);$('#login').hidden=!!role;$('aside').hidden=!role;$('main').hidden=!role;document.querySelectorAll('aside nav button').forEach(b=>b.hidden=!role||!allowed[role].includes(b.dataset.view));document.querySelectorAll('nav .navlabel').forEach(p=>{const b=p.nextElementSibling;p.hidden=!b||b.hidden});$('aside > .navlabel').hidden=!role||!allowed[role].includes('overview');if(!role){campusMobileNav();root.replaceChildren();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#login-form').reset();return}$('#account-role').textContent={student:'Teilnehmer',teacher:'Dozent',admin:'Verwaltung'}[role];view=role==='admin'?'overview':allowed[role][0];render()}
 function clearData(){attendance=[];data=[];profiles=[];reports={};files=[];enrollments=[];userId=null;showAccount(null)}
 async function loadData(next,uid){const result=await Promise.all([client.from('campus_lessons').select('*').order('lesson_date'),client.from('campus_enrollments').select('*'),next==='admin'?client.from('campus_profiles').select('*').order('email'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_reports').select('*'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_materials').select('*'):Promise.resolve({data:[]})]);const [lessons,enr,people,reps,materials]=result.map(check);const attendanceResult=next==='student'?await client.from('campus_attendance').select('lesson_id,attended').eq('student_id',uid):{data:[]};if(attendanceResult.error)console.warn('Anwesenheit nicht verfügbar',attendanceResult.error);return {data:lessons.map(d=>({id:d.id,module:d.module,title:d.title,date:d.lesson_date,time:d.lesson_time?.slice(0,5)||'',teacher:d.teacher_name,teacher_id:d.teacher_id||'',status:d.status,recording:d.recording_url||'',password:d.recording_password||'',live:d.live_url||'',published:d.published})),enrollments:enr,profiles:people,reports:Object.fromEntries(reps.map(r=>[r.lesson_id,{...r,date:r.report_date,count:r.attendance}])),files:materials,attendance:attendanceResult.error?null:attendanceResult.data}}
@@ -298,6 +357,7 @@ document.querySelectorAll('aside nav button').forEach(b=>b.addEventListener('cli
 $('#campus-mode')?.addEventListener('change',e=>selectCampusMode(e.currentTarget.value));
 $('#campus-home')?.addEventListener('click',e=>{e.preventDefault();if(!role)return;campusNavigate(displayRole()==='teacher'?'teacher':'overview')});
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;$('#login-error').textContent='';$('#auth-message').textContent='';confirmingEmail=false;try{check(await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value}));f.reset()}catch(e){$('#login-error').textContent='Anmeldung fehlgeschlagen. Bitte Zugangsdaten und E-Mail-Bestätigung prüfen.'}});
+$('#campus-messages').addEventListener('click',openMessages);$('#campus-profile').addEventListener('click',openProfile);$('#campus-app').addEventListener('click',openCampusApp);
 $('#logout').addEventListener('click',async()=>{++epoch;clearData();try{check(await client.auth.signOut())}catch(e){notify(e)}});
 let authMode='register';
 function authOpen(mode){authMode=mode;authForm.reset();$('#auth-error').textContent='';$('#auth-title').textContent={register:'Konto erstellen',forgot:'Passwort zurücksetzen',recover:'Neues Passwort festlegen'}[mode];for(const [field,visible] of [['name',mode==='register'],['email',mode!=='recover'],['password',mode!=='forgot']]){$('#auth-'+field+'-label').hidden=!visible;authForm.elements[field].required=visible}if(!authDialog.open)authDialog.showModal()}

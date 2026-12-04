@@ -10,11 +10,11 @@ Basis: freigegebener Campus-Stand 11f3de7. Nur Campus, kein Redesign, keine Änd
 ## Paket B: Anwesenheit und Lernfortschritt (Code implementiert, Datenbankfreigabe ausstehend)
 Zwei Werte: Teilgenommen / Nicht teilgenommen. Fehlende Zeile = nicht erfasst, kein negativer Wert. Nur bestätigte veröffentlichte Termine bis heute. Verwaltung und zugewiesene Dozenten erfassen; Teilnehmer sehen eigene Quote. Bestehende Berichte bleiben unverändert. SQL-Entwurf in campus/attendance-schema.sql, noch nicht angewendet. Aktuelle Modulzuordnung bestimmt den Erfassungsumfang. Syntax und synthetischer Quotentest erfolgreich; echte RLS- und Browser-Tests ausstehend.
 
-## Paket C: Mitteilungen (geplant)
-Verwaltung erstellt und veröffentlicht Mitteilungen, adressiert alle freigegebenen Konten, eine Rolle oder ein Modul. Nur Empfänger lesen; Entwürfe nur Verwaltung; gelesen pro Empfänger. Keine E-Mail-Benachrichtigungen in diesem Auftrag. Keine vertraulichen Inhalte in öffentlichen Assets.
+## Paket C: Mitteilungen (Frontend und SQL-Entwurf implementiert)
+Verwaltung erstellt Entwürfe, veröffentlicht oder zieht zurück. Zielgruppen alle, Teilnehmer, Dozenten, Modul. Bearbeitung setzt Veröffentlichung zurück. Lesestatus pro Empfänger. RLS und private Namensfunktion in campus/messages-profile-schema.sql, noch nicht angewendet. Keine E-Mail-Benachrichtigungen.
 
-## Paket D: Mein Profil und Campus App (geplant)
-Eigenes Profil anzeigen, kontrollierte Änderung des Namens ohne Rollen-/Statusänderung; Passwortänderung mit sicherer Auth-Flow-Prüfung. Manifest mit Campus-Scope und Original-Logo, installierbarer Einstieg, keine Offline-Speicherung privater Daten, Auth-Tokens oder Zoom-Links. Installations- und Logout-Tests.
+## Paket D: Mein Profil und Campus App (erste Umsetzung)
+Eigenes Profil, Namensänderung per eng begrenzter RPC, Passwortänderung per bestehendem E-Mail-Reset. Webmanifest mit Campus-Scope und Original-Logo, Installationshinweise. Keine Service Worker oder Offline-Caches; tatsächliche Installierbarkeit und Icon-Abmessungen noch auf Geräten prüfen. Keine privaten Daten im Manifest. Neue Aktionen im bestehenden Kopfbereich, keine CSS-Änderung. Browser-, Rollen- und Datenbanktests ausstehend.
 
 ## Paket E: Tests (zurückgestellt)
 Keine Aufgaben, Abgabefristen, Bewertungen oder Ergebnisverwaltung auf Nutzerwunsch. Einfache freiwillige Wissensfragen separat abstimmen.
