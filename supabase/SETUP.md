@@ -4,7 +4,7 @@ Nur ein separates Supabase-Testprojekt verwenden. Das öffentliche Repository en
 
 ## Einrichtung
 1. Supabase-Projekt in einer EU-Region anlegen.
-2. Auf einem neuen Testprojekt die Migrationen in dieser Reihenfolge ausführen: `supabase/migrations/20261202230848_campus_security.sql`, dann `supabase/migrations/20261202230906_campus_private_helpers.sql`.
+2. Auf einem neuen Testprojekt die Migrationen in dieser Reihenfolge ausführen: `supabase/migrations/20261202230848_campus_security.sql`, dann `supabase/migrations/20261202230906_campus_private_helpers.sql`, danach in Reihenfolge `20261204002243_campus_attendance.sql`, `20261204002245_campus_messages_profile.sql` und `20261204002732_campus_quiz_questions.sql` im selben Verzeichnis.
 3. E-Mail-Bestätigung aktivieren. SMTP, Versandlimits und Absender konfigurieren; keine produktiven Einladungen im Test.
 4. Site URL und erlaubte Redirect-URL auf https://qalam-campus-dev.qalam-wuerttemberg.pages.dev/campus/ beschränken.
 5. Erstes Administratorkonto mit einer bestätigten, vom Betreiber festgelegten E-Mail anlegen. Nur im SQL-Editor nach Kontrolle der UUID: UPDATE public.campus_profiles SET role='admin', status='approved' WHERE id='<ADMIN-UUID>'; UUID ersetzen.
@@ -24,4 +24,4 @@ Nur ein separates Supabase-Testprojekt verwenden. Das öffentliche Repository en
 - Zoom-Links bleiben außerhalb der Campus-Autorisierung teilbar; Zoom-Freigaben separat einstellen.
 - Datenschutz, Auftragsverarbeitung, Backup und Wiederherstellung vor Produktivbetrieb prüfen.
 
-Status: Beide Migrationen sind im verknüpften Entwicklungsprojekt unter diesen Versionsnummern eingetragen. Bereits angewandte Migrationen nicht erneut ausführen. Die Produktivfreigabe steht aus.
+Status: Alle fünf Migrationen sind im verknüpften Entwicklungsprojekt unter diesen Versionsnummern eingetragen. Bereits angewandte Migrationen nicht erneut ausführen. Die Produktivfreigabe steht aus.
