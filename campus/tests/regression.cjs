@@ -23,6 +23,14 @@ assert.equal(reportFor({id:'l',teacher_id:'a'}).count,4);assert.equal(reportFor(
 const [feedback]=run(['quizFeedback'],extract('quizFeedback','openQuiz'));
 assert.equal(feedback({correct_index:1,options:['A','B','C','D']},1),'Richtig!');assert(feedback({correct_index:1,options:['A','B','C','D']},0).endsWith('B'));
 const manifest=JSON.parse(read('manifest.webmanifest'));assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.display,'standalone');for(const icon of manifest.icons){const svg=read(icon.src);assert(svg.includes('width="'+icon.sizes.split('x')[0]+'"'));assert(svg.includes('data:image/webp;base64,'))}
-for(const id of ['campus-quiz','campus-messages','campus-profile','campus-app','logout'])assert(html.includes('id="'+id+'"'));
+for(const id of ['campus-quiz','campus-messages','campus-profile','logout'])assert(html.includes('id="'+id+'"'));
+assert.equal((html.match(/id="logout"/g)||[]).length,1);
+assert(/<\/nav><button id="logout"[\s\S]*?<\/button><footer>/.test(html.slice(html.indexOf('<aside hidden>'),html.indexOf('</aside>'))));
+assert(!/id="(?:account-role|campus-app)"/.test(html));
+assert(!/account-role|campusInstallPrompt|beforeinstallprompt|openCampusApp|#campus-app/.test(js));
+assert(js.includes("$('#logout').addEventListener('click'"));
+assert(js.includes("client.auth.signOut()"));
+assert(js.includes("serviceWorker.register('./sw.js'"));
+assert(html.includes('id="campus-mode"'));
 assert(!/caches\.open|cache\.put|cache\.add/.test(sw));assert(sw.includes("cache:'no-store'"));
 console.log('Campus regression checks passed: syntax, CSV, ICS, attendance, report identity, quiz, manifest and service worker.');
