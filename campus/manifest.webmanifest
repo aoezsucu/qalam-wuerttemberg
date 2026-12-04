@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Qalam Campus",
+  "short_name": "Qalam",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#125b6c",
+  "background_color": "#fffefa",
+  "icons": [
+    {
+      "src": "../assets/qalam-icon.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
