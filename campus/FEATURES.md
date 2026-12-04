@@ -31,3 +31,6 @@ JavaScript-Syntax und reine CSV/ICS-Helfer mit synthetischen Testdaten geprüft:
 
 ## Technische Pflege – Schritt 1
 Berichte nach (lesson_id, teacher_id) statt nur lesson_id indiziert. Alte Berichte bleiben in der Verwaltungsansicht erhalten; Dozentenansicht zeigt den Bericht des zugewiesenen Dozenten. JavaScript-Syntax und synthetischer Kollisions-/Zuordnungstest bestanden. Insgesamt 25 zuvor ausgeführte SQL-Rollentests bestanden. Vollständige Browser-Abnahme bleibt offen.
+
+## Technische Pflege – Schritt 2
+Siehe `campus/TECHNICAL-CHECKS.md` und `campus/tests/regression.cjs`. Keine Produktionsfreigabe.
