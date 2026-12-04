@@ -1,0 +1,3 @@
+# Campus – Sicherheits- und Organisationsaudit
+
+Basis: f2a29c0. Nur Campus. Live-RLS-Regeln für Unterricht, Module, Materialien/Storage, Berichte, Anwesenheit, Mitteilungen und Wissenstest überprüft. Profile bleiben für die eigene Freigabeprüfung lesbar. Modulzuordnungen werden für gesperrte bzw. nicht freigegebene Konten eingeschränkt. Verwaltung speichert Rolle, Status und Modulzuordnung atomar über eine SECURITY INVOKER RPC mit bestehendem RLS und Eingabeprüfung; Selbständerung ist gesperrt. Zusätzliche UI-Sperren in der Rollenvorschau. SQL-Entwurf in supabase/pending/campus_access_hardening.sql; erst nach Datenbankanwendung und Rollentests freigeben. Keine realen Daten geändert. Vollständige Browser-/Storage-Upload-Abnahme offen.
