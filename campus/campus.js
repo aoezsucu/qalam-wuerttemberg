@@ -242,7 +242,7 @@ function compactLessonList(rows){
 }
 function campusRecordingList(rows){const list=el('div','campus-recordings');for(const d of rows){const original=lesson(d),row=el('article','campus-recording'),icon=add(el('div','recording-symbol'),campusIcon('archive')),info=add(el('div','recording-info'),el('h3','',d.title),el('p','muted',formatCampusDate(d.date)+' · '+(d.teacher||'')+' · Modul '+d.module)),side=original.querySelector('.lesson-side');add(row,icon,info,side);list.append(row)}return list}
 
-function render(){root.replaceChildren();if(!role)return;$('#campus-messages').hidden=previewAllowed();$('#campus-profile').hidden=previewAllowed();updateCampusNav();const breadcrumb=$('main header > span');if(breadcrumb){const selected=document.querySelector('aside nav button.active');breadcrumb.textContent='Campus / '+(selected?.textContent.trim()||'Übersicht')}const mode=$('#campus-mode');if(mode){
+function render(){root.replaceChildren();if(!role)return;$('#campus-quiz').hidden=previewAllowed();$('#campus-messages').hidden=previewAllowed();$('#campus-profile').hidden=previewAllowed();updateCampusNav();const breadcrumb=$('main header > span');if(breadcrumb){const selected=document.querySelector('aside nav button.active');breadcrumb.textContent='Campus / '+(selected?.textContent.trim()||'Übersicht')}const mode=$('#campus-mode');if(mode){
  mode.value=previewAllowed()?previewRole:'admin';
  const accountRole=$('#account-role');
  accountRole.hidden=admin&&mode.selectedOptions[0]?.textContent.trim()===accountRole.textContent;
@@ -254,6 +254,59 @@ let rows=view==='archive'?past:view==='upcoming'?future:ordered;conceptIntro(nul
 const allowed={student:['overview','upcoming','archive','modules'],teacher:['teacher','upcoming','materials','reports'],admin:['admin','materials','users','reports','overview','upcoming','archive','modules']};
 const reportDialog=$('#report-editor'),reportForm=$('#report-form'),materialDialog=$('#material-editor'),materialForm=$('#material-form'),authDialog=$('#auth-editor'),authForm=$('#auth-form');
 /* Campus messages and account tools: only authorized server rows, no local persistence. */
+/* Voluntary knowledge practice; answers and scores are never persisted. */
+function quizFeedback(q,index){return index===q.correct_index?'Richtig!':'Nicht richtig. Richtige Antwort: '+q.options[q.correct_index]}
+async function openQuiz(){
+ if(!role||previewAllowed())return;
+ const token=epoch,uid=userId,writer=admin||role==='teacher';
+ const d=el('dialog'),panel=el('div'),items=el('div','teacher-grid'),msg=el('p','muted');
+ msg.setAttribute('role','status');d.append(panel);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ const valid=()=>d.open&&token===epoch&&uid===userId&&!previewAllowed();
+ add(panel,el('h2','','Wissenstest'),el('p','muted','Freiwillig üben. Antworten und Ergebnisse werden nicht gespeichert.'),msg,items,button('Schließen',()=>d.close()));
+ const filter=el('select');filter.setAttribute('aria-label','Unterricht');filter.add(new Option('Alle verfügbaren Unterrichtstermine',''));
+ const lessons=data.filter(l=>writer||l.published);
+ for(const l of lessons)filter.add(new Option(l.title+' · '+formatCampusDate(l.date),l.id));
+ panel.insertBefore(filter,items);
+ let questions=[];
+ function show(){
+ if(!valid())return;items.replaceChildren();
+ const selected=questions.filter(q=>!filter.value||q.lesson_id===filter.value);
+ msg.textContent=selected.length?'':'Noch keine Fragen vorhanden.';
+ for(const q of selected){
+ const card=el('article','teacher-card');add(card,el('p','muted',lessons.find(l=>l.id===q.lesson_id)?.title||''),el('h3','',q.question));
+ if(writer){
+ for(const [i,opt] of q.options.entries())card.append(el('p','',opt+(i===q.correct_index?' · Richtig':'')));
+ card.append(el('p','muted',q.published?'Veröffentlicht':'Entwurf'),button('Bearbeiten',()=>editQuiz(q,load)),button(q.published?'Zurückziehen':'Veröffentlichen',async()=>{if(!valid())return;try{check(await client.from('campus_quiz_questions').update({published:!q.published}).eq('id',q.id).select('id').single());await load()}catch(e){notify(e)}}),button('Entfernen',async()=>{if(!valid()||!confirm('Frage wirklich entfernen?'))return;try{check(await client.from('campus_quiz_questions').delete().eq('id',q.id).select('id').single());await load()}catch(e){notify(e)}},'danger'));
+ }else{
+ const feedback=el('p','muted');feedback.setAttribute('role','status');
+ const choices=el('div','actions');
+ const buttons=q.options.map((opt,i)=>button(opt,()=>{if(!valid())return;feedback.textContent=quizFeedback(q,i);buttons.forEach(b=>b.disabled=true)}));
+ choices.append(...buttons);card.append(choices,feedback,button('Erneut versuchen',()=>{feedback.textContent='';buttons.forEach(b=>b.disabled=false)}));
+ }
+ items.append(card)
+ }
+ }
+ async function load(){try{const result=check(await client.from('campus_quiz_questions').select('*').order('id'));if(!valid())return;questions=result;show()}catch(e){if(valid()){console.error(e);msg.textContent='Wissenstest derzeit nicht verfügbar.'}}}
+ filter.onchange=show;
+ if(writer)panel.insertBefore(button('+ Frage erstellen',()=>editQuiz(null,load),'primary'),items);
+ d.showModal();await load()
+}
+function editQuiz(q,reload){
+ if(previewAllowed()||!(admin||role==='teacher'))return;
+ const token=epoch,uid=userId,d=el('dialog'),f=el('form');d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ const lesson=el('select');lesson.required=true;lesson.add(new Option('Unterricht auswählen',''));for(const l of data.filter(l=>admin||l.teacher_id===uid))lesson.add(new Option(l.title+' · '+formatCampusDate(l.date),l.id));lesson.value=q?.lesson_id||'';
+ const question=el('textarea');question.required=true;question.maxLength=500;question.value=q?.question||'';
+ add(f,el('h2','',q?'Frage bearbeiten':'Frage erstellen'),add(el('label','','Unterricht'),lesson),add(el('label','','Frage'),question));
+ const options=Array.from({length:4},(_,i)=>{const a=el('input');a.required=true;a.maxLength=300;a.value=q?.options[i]||'';f.append(add(el('label','','Antwort '+(i+1)),a));return a});
+ const correct=el('select');for(let i=0;i<4;i++)correct.add(new Option('Antwort '+(i+1),String(i)));correct.value=String(q?.correct_index??0);
+ const msg=el('p','muted');msg.setAttribute('role','status');const save=el('button','primary','Speichern');save.type='submit';
+ add(f,add(el('label','','Richtige Antwort'),correct),el('p','muted','Fragen werden als Entwurf gespeichert.'),msg,add(el('div','pair'),button('Abbrechen',()=>d.close()),save));
+ f.addEventListener('submit',async e=>{e.preventDefault();if(token!==epoch||uid!==userId||previewAllowed()||!(admin||role==='teacher')||save.disabled)return;
+ const payload={lesson_id:lesson.value,question:question.value.trim(),options:options.map(a=>a.value.trim()),correct_index:Number(correct.value),published:false};
+ if(!payload.question||payload.options.some(a=>!a)||new Set(payload.options).size!==4){msg.textContent='Bitte vier unterschiedliche Antworten eingeben.';return}
+ save.disabled=true;try{check(await(q?client.from('campus_quiz_questions').update(payload).eq('id',q.id).select('id').single():client.from('campus_quiz_questions').insert(payload).select('id').single()));d.close();await reload()}catch(err){console.error(err);msg.textContent='Speichern fehlgeschlagen.';save.disabled=false}
+ });d.showModal()
+}
 async function openMessages(){
  if(!role||previewAllowed())return;
  const token=epoch,uid=userId;
@@ -357,7 +410,7 @@ document.querySelectorAll('aside nav button').forEach(b=>b.addEventListener('cli
 $('#campus-mode')?.addEventListener('change',e=>selectCampusMode(e.currentTarget.value));
 $('#campus-home')?.addEventListener('click',e=>{e.preventDefault();if(!role)return;campusNavigate(displayRole()==='teacher'?'teacher':'overview')});
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;$('#login-error').textContent='';$('#auth-message').textContent='';confirmingEmail=false;try{check(await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value}));f.reset()}catch(e){$('#login-error').textContent='Anmeldung fehlgeschlagen. Bitte Zugangsdaten und E-Mail-Bestätigung prüfen.'}});
-$('#campus-messages').addEventListener('click',openMessages);$('#campus-profile').addEventListener('click',openProfile);$('#campus-app').addEventListener('click',openCampusApp);
+$('#campus-quiz').addEventListener('click',openQuiz);$('#campus-messages').addEventListener('click',openMessages);$('#campus-profile').addEventListener('click',openProfile);$('#campus-app').addEventListener('click',openCampusApp);
 $('#logout').addEventListener('click',async()=>{++epoch;clearData();try{check(await client.auth.signOut())}catch(e){notify(e)}});
 let authMode='register';
 function authOpen(mode){authMode=mode;authForm.reset();$('#auth-error').textContent='';$('#auth-title').textContent={register:'Konto erstellen',forgot:'Passwort zurücksetzen',recover:'Neues Passwort festlegen'}[mode];for(const [field,visible] of [['name',mode==='register'],['email',mode!=='recover'],['password',mode!=='forgot']]){$('#auth-'+field+'-label').hidden=!visible;authForm.elements[field].required=visible}if(!authDialog.open)authDialog.showModal()}

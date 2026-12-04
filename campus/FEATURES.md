@@ -16,8 +16,8 @@ Verwaltung erstellt Entwürfe, veröffentlicht oder zieht zurück. Zielgruppen a
 ## Paket D: Mein Profil und Campus App (erste Umsetzung)
 Eigenes Profil, Namensänderung per eng begrenzter RPC, Passwortänderung per bestehendem E-Mail-Reset. Webmanifest mit Campus-Scope und Original-Logo, Installationshinweise. Keine Service Worker oder Offline-Caches; tatsächliche Installierbarkeit und Icon-Abmessungen noch auf Geräten prüfen. Keine privaten Daten im Manifest. Neue Aktionen im bestehenden Kopfbereich, keine CSS-Änderung. Browser-, Rollen- und Datenbanktests ausstehend.
 
-## Paket E: Tests (zurückgestellt)
-Keine Aufgaben, Abgabefristen, Bewertungen oder Ergebnisverwaltung auf Nutzerwunsch. Einfache freiwillige Wissensfragen separat abstimmen.
+## Paket E: Wissenstest (Frontend und SQL implementiert)
+Freiwillige Multiple-Choice-Fragen pro Unterricht, vier Antworten, eine richtige Antwort, unmittelbares Feedback und Wiederholung. Verwaltung und zugewiesene Dozenten verwalten Entwürfe. Keine Abgaben, Fristen, Noten oder Ergebnisdaten. Richtige Antwort bewusst im berechtigten Client verfügbar, da reine Selbstkontrolle. SQL in campus/quiz-schema.sql; Datenbankanwendung und Rollentests noch ausstehend.
 
 ## Technische Pflege
 - Cloudflare Pages ist funktional; separates Workers Build meldet Fehler. Vor Deaktivierung prüfen, ob der Worker tatsächlich ungenutzt ist. Keine Löschung ohne Bestätigung.
