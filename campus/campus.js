@@ -81,12 +81,53 @@ function conceptNext(d,readOnly=false){
  const date=add(el('div','concept-hero-date'),el('span','',day.toLocaleDateString('de-DE',{month:'long'}).toUpperCase()),el('strong','',String(day.getDate()).padStart(2,'0')),el('span','',day.toLocaleDateString('de-DE',{weekday:'long'}).toUpperCase()));
  return add(hero,copy,date)
 }
-function conceptModule(i,rows){
+let attendance=[];
+function attendanceEligible(d){return !previewAllowed()&&(admin||role==='teacher'&&d.teacher_id===userId)&&d.published&&d.status==='Bestätigt'&&d.date<=today()}
+function attendanceCounts(rows,records){
+ const ids=new Set(rows.filter(d=>d.published&&d.status==='Bestätigt'&&d.date<=today()).map(d=>d.id));
+ const known=records.filter(r=>ids.has(r.lesson_id));
+ const yes=known.filter(r=>r.attended===true).length,no=known.filter(r=>r.attended===false).length;
+ return {yes,no,unknown:Math.max(0,ids.size-yes-no),percent:yes+no?Math.round(100*yes/(yes+no)):null}
+}
+function attendanceProgress(i,rows){
+ const box=el('div','concept-module');box.append(el('strong','','Meine Anwesenheit'));
+ if(attendance===null){box.append(el('p','muted','Anwesenheit derzeit nicht verfügbar.'));return box}
+ const c=attendanceCounts(rows,attendance);
+ if(c.percent!==null){const p=el('progress','concept-progress');p.max=100;p.value=c.percent;p.setAttribute('aria-label','Persönliche Teilnahmequote');box.append(p,el('p','',c.percent+' % · '+c.yes+' teilgenommen · '+c.no+' nicht teilgenommen'))}
+ else box.append(el('p','muted','Noch keine Anwesenheit erfasst.'));
+ if(c.unknown)box.append(el('p','muted',c.unknown+' Termine noch nicht erfasst.'));
+ return box
+}
+async function openAttendance(d){
+ if(!attendanceEligible(d))return;
+ const token=epoch,uid=userId;
+ try{
+  const rows=check(await client.rpc('campus_attendance_roster',{lid:d.id}));
+  if(token!==epoch||uid!==userId||!attendanceEligible(d))return;
+  const dialog=el('dialog'),f=el('form');dialog.append(f);document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  add(f,el('h2','','Anwesenheit erfassen'),el('p','muted',d.title+' · '+formatCampusDate(d.date)));
+  const controls=[];
+  for(const row of rows){const label=el('label','',row.display_name),select=el('select');select.add(new Option('Bitte auswählen',''));select.add(new Option('Teilgenommen','true'));select.add(new Option('Nicht teilgenommen','false'));select.value=row.attended===null?'':String(row.attended);if(row.attended!==null)select.options[0].disabled=true;label.append(select);f.append(label);controls.push({row,select})}
+  if(!rows.length)f.append(el('p','muted','Keine freigeschalteten Teilnehmer für dieses Modul.'));
+  const save=button('Speichern',async()=>{},'primary');save.type='submit';save.disabled=!rows.length;
+  const msg=el('p','muted');msg.setAttribute('role','status');f.append(msg,add(el('div','pair'),button('Abbrechen',()=>dialog.close()),save));
+  f.addEventListener('submit',async e=>{e.preventDefault();if(token!==epoch||uid!==userId||!attendanceEligible(d)||save.disabled)return;
+   const pending=controls.filter(({row,select})=>select.value!==''&&String(row.attended)!==select.value);
+   if(!pending.length){dialog.close();return}
+   save.disabled=true;
+   try{for(const {row,select} of pending){const payload={lesson_id:d.id,student_id:row.student_id,attended:select.value==='true'};if(row.attended===null)check(await client.from('campus_attendance').insert(payload).select('lesson_id').single());else check(await client.from('campus_attendance').update({attended:payload.attended}).eq('lesson_id',d.id).eq('student_id',row.student_id).select('lesson_id').single());row.attended=payload.attended;select.options[0].disabled=true;}if(dialog.open)dialog.close()}
+   catch(err){console.error(err);msg.textContent='Speichern nicht vollständig abgeschlossen. Bereits gespeicherte Einträge bleiben erhalten. Bitte erneut versuchen.';save.disabled=false}
+  });
+  dialog.showModal();
+ }catch(e){if(token===epoch)notify(e)}
+}
+function conceptModule(i,rows,readOnly=false){
  const panel=el('div','concept-module'),lessons=rows.filter(d=>d.module===i),past=lessons.filter(d=>d.date<today()&&!['Entfallen','Verschoben'].includes(d.status)).length,total=lessons.filter(d=>!['Entfallen','Verschoben'].includes(d.status)).length;
  const title=modules[i].split(' – ').slice(1).join(' – ')||modules[i];
  add(panel,add(el('div','dashboard-module-row'),el('span','dashboard-module-number',String(i).padStart(2,'0')),add(el('div','dashboard-module-copy'),el('span','eyebrow','GRUNDLAGENKURS'),el('strong','',title),el('span','muted',(i===0?'Vorbereitungskurs':'Modul '+i)+' · Freigeschaltet'))));
  const progress=el('progress','concept-progress');progress.max=Math.max(total,1);progress.value=past;progress.setAttribute('aria-label','Vergangene Termine');
- if(total)panel.append(progress,el('p','muted',past+' von '+total+' Terminen vergangen · Terminstand'));else panel.append(el('p','muted','Noch keine veröffentlichten Termine.'));return panel
+ if(total)panel.append(progress,el('p','muted',past+' von '+total+' Terminen vergangen · Terminstand'));else panel.append(el('p','muted','Noch keine veröffentlichten Termine.'));if(role==='student'&&!readOnly)panel.append(attendanceProgress(i,lessons));return panel
 }
 function conceptRecordingRows(rows,readOnly=false){
  if(!rows.length){const empty=el('div','concept-library-empty');return add(empty,add(el('div','recording-symbol'),campusIcon('archive')),add(el('div'),el('strong','','Noch keine Aufzeichnungen verfügbar'),el('p','muted','Freigegebene Unterrichtsvideos werden hier angezeigt.')))}
@@ -99,7 +140,7 @@ function renderStudentDashboard(ordered,ids=enrollments.map(e=>e.module),readOnl
  root.append(conceptNext(upcoming[0],readOnly));
  const grid=el('div','concept-grid'),program=el('section','dashboard-panel'),semester=el('section','dashboard-panel');
  program.append(conceptHead('Mein Lernprogramm','Alle Module','modules'));
- for(const i of accessible)program.append(conceptModule(i,rows));
+ for(const i of accessible)program.append(conceptModule(i,rows,readOnly));
  if(!accessible.length)program.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));
  semester.append(conceptHead('Dein Semester im Überblick'));
  for(const [label,n] of [['Freigeschaltete Module',accessible.length],['Kommende Termine',upcoming.length],['Verfügbare Aufzeichnungen',recordings.length]])semester.append(add(el('div','concept-mini summary-stat'),el('span','',label),el('strong','',n)));
@@ -108,7 +149,7 @@ function renderStudentDashboard(ordered,ids=enrollments.map(e=>e.module),readOnl
 function conceptStudentPage(page,rows,ids,readOnly=false){
  if(page==='overview'){renderStudentDashboard(rows,ids,readOnly);return}
  const includeDrafts=readOnly&&previewAllowed()&&previewDrafts;const permitted=rows.filter(d=>(d.published||includeDrafts)&&ids.includes(d.module));
- if(page==='modules'){conceptIntro('LERNBEREICH','Meine Module','Deine freigeschalteten Lernangebote.');const panel=el('section','dashboard-panel');for(const i of ids)if(modules[i])panel.append(conceptModule(i,permitted));if(!ids.length)panel.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));root.append(panel);return}
+ if(page==='modules'){conceptIntro('LERNBEREICH','Meine Module','Deine freigeschalteten Lernangebote.');const panel=el('section','dashboard-panel');for(const i of ids)if(modules[i])panel.append(conceptModule(i,permitted,readOnly));if(!ids.length)panel.append(dashboardEmpty('Noch kein Modul freigeschaltet','Die Verwaltung weist dir deine Module zu.'));root.append(panel);return}
  if(page==='upcoming'){conceptIntro('LERNBEREICH','Nächster Unterricht','Deine kommenden Termine.');const upcoming=conceptUpcoming(permitted);root.append(conceptNext(upcoming[0],readOnly));if(!readOnly)root.append(add(el('div','actions'),calendarButton(upcoming)));if(upcoming.length>1)root.append(conceptHead('Weitere Termine'),readOnly?previewLessonRows(upcoming.slice(1),'upcoming'):campusRecordingList(upcoming.slice(1)));return}
  conceptIntro('LERNBEREICH','Unterrichtsarchiv','Aufzeichnungen nach Thema und Fach finden.');
  conceptFilters(conceptRecordings(permitted.filter(d=>d.published)),matches=>conceptRecordingRows(matches,readOnly));
@@ -195,7 +236,7 @@ function compactLessonList(rows){
  for(const t of ['Unterricht','Datum / Uhrzeit','Referent','Status','Aktionen'])hr.append(el('th','',t));head.append(hr);table.append(head);const tbody=el('tbody');
  for(const d of rows){const tr=el('tr'),original=lesson(d);const cell=(label,...children)=>{const td=el('td');td.dataset.label=label;td.append(...children);return td};
  const title=add(el('div','table-topic'),el('strong','',d.title),el('small','muted',(d.module===0?'Vorbereitungskurs':'Modul '+d.module)+(admin?' · '+(d.published?'Veröffentlicht':'Entwurf'):'')));
- const side=original.querySelector('.lesson-side'),state=side.querySelector('.lesson-state'),actions=side.querySelector('.actions');
+ const side=original.querySelector('.lesson-side'),state=side.querySelector('.lesson-state');let actions=side.querySelector('.actions');if(attendanceEligible(d)){if(!actions)actions=el('div','actions');actions.append(button('Anwesenheit',()=>openAttendance(d)))}
  add(tr,cell('Unterricht',title),cell('Termin',el('strong','',formatCampusDate(d.date)),el('small','muted',d.time?d.time+' Uhr':'Zeit offen')),cell('Referent',el('span','',d.teacher||'Offen')),cell('Status',state),cell('Aktionen',actions||el('span','muted','–')));tbody.append(tr)}
  table.append(tbody);wrap.append(table);return wrap
 }
@@ -213,9 +254,9 @@ let rows=view==='archive'?past:view==='upcoming'?future:ordered;conceptIntro(nul
 const allowed={student:['overview','upcoming','archive','modules'],teacher:['teacher','upcoming','materials','reports'],admin:['admin','materials','users','reports','overview','upcoming','archive','modules']};
 const reportDialog=$('#report-editor'),reportForm=$('#report-form'),materialDialog=$('#material-editor'),materialForm=$('#material-form'),authDialog=$('#auth-editor'),authForm=$('#auth-form');
 function showAccount(next){previewRole=null;previewView=null;previewTeacher='';previewDrafts=false;role=next;admin=role==='admin';if($('#mode-control'))$('#mode-control').hidden=!admin;$('.notice').hidden=!admin;document.body.classList.toggle('signed-out',!role);$('#login').hidden=!!role;$('aside').hidden=!role;$('main').hidden=!role;document.querySelectorAll('aside nav button').forEach(b=>b.hidden=!role||!allowed[role].includes(b.dataset.view));document.querySelectorAll('nav .navlabel').forEach(p=>{const b=p.nextElementSibling;p.hidden=!b||b.hidden});$('aside > .navlabel').hidden=!role||!allowed[role].includes('overview');if(!role){campusMobileNav();root.replaceChildren();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#login-form').reset();return}$('#account-role').textContent={student:'Teilnehmer',teacher:'Dozent',admin:'Verwaltung'}[role];view=role==='admin'?'overview':allowed[role][0];render()}
-function clearData(){data=[];profiles=[];reports={};files=[];enrollments=[];userId=null;showAccount(null)}
-async function loadData(next,uid){const result=await Promise.all([client.from('campus_lessons').select('*').order('lesson_date'),client.from('campus_enrollments').select('*'),next==='admin'?client.from('campus_profiles').select('*').order('email'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_reports').select('*'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_materials').select('*'):Promise.resolve({data:[]})]);const [lessons,enr,people,reps,materials]=result.map(check);return {data:lessons.map(d=>({id:d.id,module:d.module,title:d.title,date:d.lesson_date,time:d.lesson_time?.slice(0,5)||'',teacher:d.teacher_name,teacher_id:d.teacher_id||'',status:d.status,recording:d.recording_url||'',password:d.recording_password||'',live:d.live_url||'',published:d.published})),enrollments:enr,profiles:people,reports:Object.fromEntries(reps.map(r=>[r.lesson_id,{...r,date:r.report_date,count:r.attendance}])),files:materials}}
-async function syncAccount(){const token=++epoch;clearData();if(recovering)return;try{const {data:sessionData}=await client.auth.getSession();if(!sessionData.session){if(confirmingEmail&&!callbackError){$('#auth-message').textContent='Der Bestätigungsstatus konnte nicht geprüft werden. Bitte melden Sie sich an.';confirmingEmail=false}return;}const u=check(await client.auth.getUser()).user;const profile=check(await client.from('campus_profiles').select('role,status').eq('id',u.id).single());if(token!==epoch)return;if(confirmingEmail&&u.email_confirmed_at){confirmingEmail=false;$('#login-error').textContent='';$('#auth-message').textContent=profile.status==='approved'?'Ihre E-Mail-Adresse wurde erfolgreich bestätigt. Sie können sich jetzt anmelden.':profile.status==='blocked'?'Ihre E-Mail-Adresse wurde bestätigt. Ihr Konto ist gesperrt.':'Ihre E-Mail-Adresse wurde erfolgreich bestätigt! Ihr Konto wartet noch auf die Freigabe durch die Verwaltung. Nach der Freigabe können Sie sich anmelden.';await client.auth.signOut();return}if(!u.email_confirmed_at||profile.status!=='approved'||!Object.hasOwn(allowed,profile.role)){$('#auth-message').textContent=profile.status==='blocked'?'Ihr Konto ist gesperrt.':u.email_confirmed_at?'Ihre E-Mail-Adresse ist bestätigt. Ihr Konto wartet auf die Freigabe durch die Verwaltung. Nach der Freigabe können Sie sich anmelden.':'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.';await client.auth.signOut();return}const snapshot=await loadData(profile.role,u.id);if(token!==epoch)return;({data,profiles,reports,files,enrollments}=snapshot);userId=u.id;$('#auth-message').textContent='';showAccount(profile.role)}catch(e){if(token===epoch){clearData();$('#login-error').textContent='Anmeldung oder Datenzugriff fehlgeschlagen.';console.error(e)}}}
+function clearData(){attendance=[];data=[];profiles=[];reports={};files=[];enrollments=[];userId=null;showAccount(null)}
+async function loadData(next,uid){const result=await Promise.all([client.from('campus_lessons').select('*').order('lesson_date'),client.from('campus_enrollments').select('*'),next==='admin'?client.from('campus_profiles').select('*').order('email'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_reports').select('*'):Promise.resolve({data:[]}),next!=='student'?client.from('campus_materials').select('*'):Promise.resolve({data:[]})]);const [lessons,enr,people,reps,materials]=result.map(check);const attendanceResult=next==='student'?await client.from('campus_attendance').select('lesson_id,attended').eq('student_id',uid):{data:[]};if(attendanceResult.error)console.warn('Anwesenheit nicht verfügbar',attendanceResult.error);return {data:lessons.map(d=>({id:d.id,module:d.module,title:d.title,date:d.lesson_date,time:d.lesson_time?.slice(0,5)||'',teacher:d.teacher_name,teacher_id:d.teacher_id||'',status:d.status,recording:d.recording_url||'',password:d.recording_password||'',live:d.live_url||'',published:d.published})),enrollments:enr,profiles:people,reports:Object.fromEntries(reps.map(r=>[r.lesson_id,{...r,date:r.report_date,count:r.attendance}])),files:materials,attendance:attendanceResult.error?null:attendanceResult.data}}
+async function syncAccount(){const token=++epoch;clearData();if(recovering)return;try{const {data:sessionData}=await client.auth.getSession();if(!sessionData.session){if(confirmingEmail&&!callbackError){$('#auth-message').textContent='Der Bestätigungsstatus konnte nicht geprüft werden. Bitte melden Sie sich an.';confirmingEmail=false}return;}const u=check(await client.auth.getUser()).user;const profile=check(await client.from('campus_profiles').select('role,status').eq('id',u.id).single());if(token!==epoch)return;if(confirmingEmail&&u.email_confirmed_at){confirmingEmail=false;$('#login-error').textContent='';$('#auth-message').textContent=profile.status==='approved'?'Ihre E-Mail-Adresse wurde erfolgreich bestätigt. Sie können sich jetzt anmelden.':profile.status==='blocked'?'Ihre E-Mail-Adresse wurde bestätigt. Ihr Konto ist gesperrt.':'Ihre E-Mail-Adresse wurde erfolgreich bestätigt! Ihr Konto wartet noch auf die Freigabe durch die Verwaltung. Nach der Freigabe können Sie sich anmelden.';await client.auth.signOut();return}if(!u.email_confirmed_at||profile.status!=='approved'||!Object.hasOwn(allowed,profile.role)){$('#auth-message').textContent=profile.status==='blocked'?'Ihr Konto ist gesperrt.':u.email_confirmed_at?'Ihre E-Mail-Adresse ist bestätigt. Ihr Konto wartet auf die Freigabe durch die Verwaltung. Nach der Freigabe können Sie sich anmelden.':'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.';await client.auth.signOut();return}const snapshot=await loadData(profile.role,u.id);if(token!==epoch)return;({data,profiles,reports,files,enrollments,attendance}=snapshot);userId=u.id;$('#auth-message').textContent='';showAccount(profile.role)}catch(e){if(token===epoch){clearData();$('#login-error').textContent='Anmeldung oder Datenzugriff fehlgeschlagen.';console.error(e)}}}
 const accountCheckInterval = 15000;
 let profileCheckEpoch;
 
@@ -252,7 +293,7 @@ async function revalidateAccount() {
   }
 }
 
-async function refresh(){const token=epoch,next=role,uid=userId;const snapshot=await loadData(next,uid);if(token!==epoch||uid!==userId)return;({data,profiles,reports,files,enrollments}=snapshot);render()}
+async function refresh(){const token=epoch,next=role,uid=userId;const snapshot=await loadData(next,uid);if(token!==epoch||uid!==userId)return;({data,profiles,reports,files,enrollments,attendance}=snapshot);render()}
 document.querySelectorAll('aside nav button').forEach(b=>b.addEventListener('click',()=>campusNavigate(b.dataset.view)));
 $('#campus-mode')?.addEventListener('change',e=>selectCampusMode(e.currentTarget.value));
 $('#campus-home')?.addEventListener('click',e=>{e.preventDefault();if(!role)return;campusNavigate(displayRole()==='teacher'?'teacher':'overview')});
