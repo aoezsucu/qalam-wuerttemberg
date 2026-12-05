@@ -573,6 +573,7 @@ main header>span{display:var(--breadcrumb-display);font-size:var(--font-size-sup
  aside nav button svg{width:22px;height:22px;margin-bottom:5px}
  aside nav button:after{font-size:10px;font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;content:attr(data-view)}
  aside nav button[data-view="overview"]:after{content:"Start"}
+ aside nav #campus-profile:after{content:"Profil"}
  aside nav button[data-view="upcoming"]:after{content:"Termine"}
  aside nav button[data-view="archive"]:after{content:"Archiv"}
  aside nav button[data-view="modules"]:after{content:"Module"}

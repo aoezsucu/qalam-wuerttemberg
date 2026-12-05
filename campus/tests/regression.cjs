@@ -25,6 +25,15 @@ assert.equal(feedback({correct_index:1,options:['A','B','C','D']},1),'Richtig!')
 const manifest=JSON.parse(read('manifest.webmanifest'));assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.display,'standalone');for(const icon of manifest.icons){const svg=read(icon.src);assert(svg.includes('width="'+icon.sizes.split('x')[0]+'"'));assert(svg.includes('data:image/webp;base64,'))}
 for(const id of ['campus-quiz','campus-messages','campus-profile','logout'])assert(html.includes('id="'+id+'"'));
 assert.equal((html.match(/id="logout"/g)||[]).length,1);
+assert.equal((html.match(/id="campus-profile"/g)||[]).length,1);
+assert(/<button data-view="overview">Übersicht<\/button><button id="campus-profile"/.test(html.slice(html.indexOf('<aside hidden>'),html.indexOf('</aside>'))));
+assert(!html.slice(html.indexOf('<header>'),html.indexOf('</header>')).includes('id="campus-profile"'));
+assert(!js.includes("document.querySelectorAll('aside nav button')"));
+assert(js.includes("$('#campus-profile').disabled=previewAllowed()"));
+assert(js.includes("$('#campus-profile').hidden=!role"));
+assert(js.includes("$('#campus-profile').addEventListener('click',openProfile)"));
+assert(js.includes("if(!role||previewAllowed())return;const token=epoch,uid=userId;"));
+assert(read('campus.css').includes('aside nav #campus-profile:after{content:"Profil"}'));
 assert(/<\/nav><button id="logout"[\s\S]*?<\/button><footer>/.test(html.slice(html.indexOf('<aside hidden>'),html.indexOf('</aside>'))));
 assert(!/id="(?:account-role|campus-app)"/.test(html));
 assert(!/account-role|campusInstallPrompt|beforeinstallprompt|openCampusApp|#campus-app/.test(js));
